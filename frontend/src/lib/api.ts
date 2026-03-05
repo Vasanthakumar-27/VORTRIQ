@@ -4,7 +4,7 @@
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import Cookies from 'js-cookie';
-import { AuthToken, User, LoginCredentials, RegisterData, ApiError } from '@/types';
+import { AuthToken, User, LoginCredentials, RegisterData, ApiError, ScenarioDetail, ScenarioListResponse, ScenarioSubmitResponse, UserProgressStats } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const TOKEN_KEY = 'vortriq_token';
@@ -177,6 +177,38 @@ export const profileApi = {
    */
   getProfile: async (): Promise<User> => {
     const response = await apiClient.get<User>('/api/v1/auth/profile');
+    return response.data;
+  },
+};
+
+// ── Scenario API ───────────────────────────────────────────────────────────
+
+export const scenarioApi = {
+  list: async (mode?: string): Promise<ScenarioListResponse> => {
+    const params = mode ? { mode } : {};
+    const response = await apiClient.get<ScenarioListResponse>('/api/v1/scenarios', { params });
+    return response.data;
+  },
+
+  get: async (id: number): Promise<ScenarioDetail> => {
+    const response = await apiClient.get<ScenarioDetail>(`/api/v1/scenarios/${id}`);
+    return response.data;
+  },
+
+  submit: async (id: number, code: string): Promise<ScenarioSubmitResponse> => {
+    const response = await apiClient.post<ScenarioSubmitResponse>(
+      `/api/v1/scenarios/${id}/submit`,
+      { code }
+    );
+    return response.data;
+  },
+};
+
+// ── Progress API ───────────────────────────────────────────────────────────
+
+export const progressApi = {
+  getMyStats: async (): Promise<UserProgressStats> => {
+    const response = await apiClient.get<UserProgressStats>('/api/v1/progress/me');
     return response.data;
   },
 };

@@ -132,10 +132,10 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                           <Upload className="text-primary-400" size={20} />
                         </div>
                         <div>
-                          <Dialog.Title className="text-lg font-bold text-dark-100">
+                          <Dialog.Title className="text-lg font-bold text-beige-100">
                             Personal Details
                           </Dialog.Title>
-                          <Dialog.Description className="text-dark-400 text-sm">
+                          <Dialog.Description className="text-beige-400 text-sm">
                             Add or update your personal information
                           </Dialog.Description>
                         </div>
@@ -143,7 +143,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                       <Dialog.Close asChild>
                         <button 
                           onClick={handleClose}
-                          className="w-8 h-8 rounded-lg bg-dark-800 hover:bg-dark-700 flex items-center justify-center text-dark-400 hover:text-white transition-colors"
+                          className="w-8 h-8 rounded-lg bg-dark-800 hover:bg-dark-700 flex items-center justify-center text-beige-400 hover:text-white transition-colors"
                         >
                           <X size={18} />
                         </button>
@@ -178,16 +178,16 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                           className="hidden"
                         />
                       </div>
-                      <p className="text-dark-500 text-xs mt-3">Click to upload profile picture (max 5MB)</p>
+                      <p className="text-dark-400 text-xs mt-3">Click to upload profile picture (max 5MB)</p>
                     </div>
 
                     {/* Full Name */}
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         Full Name
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                         <input
                           type="text"
                           {...register('fullName')}
@@ -206,11 +206,11 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                     {/* Phone & Location Row */}
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-dark-200 text-sm font-medium mb-2">
+                        <label className="block text-beige-200 text-sm font-medium mb-2">
                           Phone
                         </label>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                           <input
                             type="tel"
                             {...register('phone')}
@@ -220,11 +220,11 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                         </div>
                       </div>
                       <div>
-                        <label className="block text-dark-200 text-sm font-medium mb-2">
+                        <label className="block text-beige-200 text-sm font-medium mb-2">
                           Location
                         </label>
                         <div className="relative">
-                          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                           <input
                             type="text"
                             {...register('location')}
@@ -238,11 +238,11 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                     {/* Occupation & Company Row */}
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-dark-200 text-sm font-medium mb-2">
+                        <label className="block text-beige-200 text-sm font-medium mb-2">
                           Occupation
                         </label>
                         <div className="relative">
-                          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                           <input
                             type="text"
                             {...register('occupation')}
@@ -252,7 +252,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                         </div>
                       </div>
                       <div>
-                        <label className="block text-dark-200 text-sm font-medium mb-2">
+                        <label className="block text-beige-200 text-sm font-medium mb-2">
                           Company
                         </label>
                         <input
@@ -266,7 +266,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
 
                     {/* Bio */}
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                       Bio
                       </label>
                       <textarea
@@ -276,7 +276,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                         placeholder="Tell us about yourself..."
                       />
                       <div className="flex justify-end mt-1">
-                        <span className={`text-xs ${(bio?.length || 0) > 500 ? 'text-red-400' : 'text-dark-500'}`}>
+                        <span className={`text-xs ${(bio?.length || 0) > 500 ? 'text-red-400' : 'text-dark-400'}`}>
                           {bio?.length || 0}/500
                         </span>
                       </div>
@@ -293,7 +293,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                       <h4 className="text-dark-300 text-sm font-medium">Social Links</h4>
                       
                       <div>
-                        <label className="block text-dark-400 text-xs mb-1.5">Website</label>
+                        <label className="block text-beige-400 text-xs mb-1.5">Website</label>
                         <input
                           type="url"
                           {...register('website')}
@@ -307,7 +307,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-dark-400 text-xs mb-1.5">GitHub Username</label>
+                          <label className="block text-beige-400 text-xs mb-1.5">GitHub Username</label>
                           <input
                             type="text"
                             {...register('github')}
@@ -316,7 +316,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                           />
                         </div>
                         <div>
-                          <label className="block text-dark-400 text-xs mb-1.5">LinkedIn Username</label>
+                          <label className="block text-beige-400 text-xs mb-1.5">LinkedIn Username</label>
                           <input
                             type="text"
                             {...register('linkedin')}

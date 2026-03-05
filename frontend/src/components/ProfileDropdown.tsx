@@ -51,9 +51,9 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
               {initials}
             </Avatar.Fallback>
           </Avatar.Root>
-          <span className="text-dark-200 font-medium hidden sm:block">{user.username}</span>
+          <span className="text-beige-200 font-medium hidden sm:block">{user.username}</span>
           <ChevronDown 
-            className={`text-dark-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} 
+            className={`text-beige-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} 
             size={16} 
           />
         </button>
@@ -84,8 +84,8 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                       </Avatar.Fallback>
                     </Avatar.Root>
                     <div className="flex-1 min-w-0">
-                      <p className="text-dark-100 font-semibold truncate">{user.username}</p>
-                      <p className="text-dark-400 text-sm truncate flex items-center gap-1">
+                      <p className="text-beige-100 font-semibold truncate">{user.username}</p>
+                      <p className="text-beige-400 text-sm truncate flex items-center gap-1">
                         <Mail size={12} />
                         {user.email}
                       </p>
@@ -100,7 +100,7 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                       <Shield size={10} />
                       {user.is_verified ? 'Verified' : 'Unverified'}
                     </span>
-                    <span className="text-dark-500 text-xs">
+                    <span className="text-dark-400 text-xs">
                       Member since {new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                     </span>
                   </div>
@@ -111,41 +111,41 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/profile"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                     >
                       <div className="w-8 h-8 rounded-lg bg-primary-500/20 flex items-center justify-center">
                         <User className="text-primary-400" size={16} />
                       </div>
                       <div>
                         <p className="font-medium">My Profile</p>
-                        <p className="text-dark-500 text-xs">View and edit your profile</p>
+                        <p className="text-dark-400 text-xs">View and edit your profile</p>
                       </div>
                     </Link>
                   </DropdownMenu.Item>
 
                   <DropdownMenu.Item 
                     onSelect={onChangePassword}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                   >
                     <div className="w-8 h-8 rounded-lg bg-secondary-500/20 flex items-center justify-center">
                       <Lock className="text-secondary-400" size={16} />
                     </div>
                     <div>
                       <p className="font-medium">Change Password</p>
-                      <p className="text-dark-500 text-xs">Update your security settings</p>
+                      <p className="text-dark-400 text-xs">Update your security settings</p>
                     </div>
                   </DropdownMenu.Item>
 
                   <DropdownMenu.Item 
                     onSelect={onUploadDetails}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                   >
                     <div className="w-8 h-8 rounded-lg bg-primary-500/20 flex items-center justify-center">
                       <Upload className="text-primary-400" size={16} />
                     </div>
                     <div>
                       <p className="font-medium">Upload Details</p>
-                      <p className="text-dark-500 text-xs">Add personal information</p>
+                      <p className="text-dark-400 text-xs">Add personal information</p>
                     </div>
                   </DropdownMenu.Item>
 
@@ -154,10 +154,10 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/settings"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                     >
                       <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <Settings className="text-dark-400" size={16} />
+                        <Settings className="text-beige-400" size={16} />
                       </div>
                       <span className="font-medium">Settings</span>
                     </Link>
@@ -166,10 +166,10 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/notifications"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                     >
                       <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <Bell className="text-dark-400" size={16} />
+                        <Bell className="text-beige-400" size={16} />
                       </div>
                       <span className="font-medium">Notifications</span>
                     </Link>
@@ -178,10 +178,10 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/help"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-dark-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
                     >
                       <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <HelpCircle className="text-dark-400" size={16} />
+                        <HelpCircle className="text-beige-400" size={16} />
                       </div>
                       <span className="font-medium">Help & Support</span>
                     </Link>

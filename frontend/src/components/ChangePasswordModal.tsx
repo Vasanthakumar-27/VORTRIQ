@@ -109,10 +109,10 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                           <Lock className="text-secondary-400" size={20} />
                         </div>
                         <div>
-                          <Dialog.Title className="text-lg font-bold text-dark-100">
+                          <Dialog.Title className="text-lg font-bold text-beige-100">
                             Change Password
                           </Dialog.Title>
-                          <Dialog.Description className="text-dark-400 text-sm">
+                          <Dialog.Description className="text-beige-400 text-sm">
                             Update your account password
                           </Dialog.Description>
                         </div>
@@ -120,7 +120,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                       <Dialog.Close asChild>
                         <button 
                           onClick={handleClose}
-                          className="w-8 h-8 rounded-lg bg-dark-800 hover:bg-dark-700 flex items-center justify-center text-dark-400 hover:text-white transition-colors"
+                          className="w-8 h-8 rounded-lg bg-dark-800 hover:bg-dark-700 flex items-center justify-center text-beige-400 hover:text-white transition-colors"
                         >
                           <X size={18} />
                         </button>
@@ -132,7 +132,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                   <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-5">
                     {/* Current Password */}
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         Current Password
                       </label>
                       <div className="relative">
@@ -145,7 +145,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                         <button
                           type="button"
                           onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-200 transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-beige-400 hover:text-beige-200 transition-colors"
                         >
                           {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
@@ -160,7 +160,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
 
                     {/* New Password */}
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         New Password
                       </label>
                       <div className="relative">
@@ -173,7 +173,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                         <button
                           type="button"
                           onClick={() => setShowNewPassword(!showNewPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-200 transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-beige-400 hover:text-beige-200 transition-colors"
                         >
                           {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
@@ -192,7 +192,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                             <div 
                               key={idx} 
                               className={`flex items-center gap-2 text-xs transition-colors ${
-                                check.valid ? 'text-green-400' : 'text-dark-500'
+                                check.valid ? 'text-green-400' : 'text-dark-400'
                               }`}
                             >
                               <Check size={12} className={check.valid ? 'opacity-100' : 'opacity-30'} />
@@ -205,7 +205,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
 
                     {/* Confirm Password */}
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         Confirm New Password
                       </label>
                       <div className="relative">
@@ -218,7 +218,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-200 transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-beige-400 hover:text-beige-200 transition-colors"
                         >
                           {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>

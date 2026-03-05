@@ -9,76 +9,76 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // VORTRIQ Brand Colors - VIBRANT Warm Palette
-        // Navy Blue #0F4C81 - Primary (Brighter for visibility)
+        // VORTRIQ Brand Colors - Chathams Blue & Korma Orange
+        // Primary: Chathams Blue #0F4C81 - Trust, Depth, Professional
         primary: {
-          50: '#e6f3ff',
-          100: '#cce7ff',
-          200: '#99cfff',
-          300: '#4da8ff',
-          400: '#2196F3', // Bright Blue for visibility
-          500: '#1565C0', // Vibrant Navy
-          600: '#0F4C81', // Original Navy
-          700: '#0d4070',
-          800: '#0b345e',
-          900: '#09284c',
-          950: '#040f22',
+          50: '#e8f1f9',
+          100: '#d1e3f3',
+          200: '#a3c7e7',
+          300: '#75abdb',
+          400: '#3d8bc9',
+          500: '#0F4C81', // Main Chathams Blue
+          600: '#0d4272',
+          700: '#0b3862',
+          800: '#092e53',
+          900: '#072444',
+          950: '#041530',
         },
-        // Sage Green - MORE VIBRANT
+        // Secondary: Korma Orange #81440F - Warmth, Energy, Action
         secondary: {
-          50: '#f5f9f0',
-          100: '#e8f5db',
-          200: '#d4e8b8',
-          300: '#b8d98a',
-          400: '#9ACD32', // Vibrant Yellow-Green
-          500: '#7CB342', // Bright Sage
-          600: '#689F38',
-          700: '#558B2F',
-          800: '#33691E',
-          900: '#1B5E20',
-          950: '#0d3010',
+          50: '#fef6ee',
+          100: '#fdebda',
+          200: '#fad4b0',
+          300: '#f0b07a',
+          400: '#d98a4a',
+          500: '#81440F', // Main Korma Orange
+          600: '#6e3a0d',
+          700: '#5a300b',
+          800: '#472609',
+          900: '#341c07',
+          950: '#1f1004',
         },
-        // Rosy/Coral - MORE VIBRANT
+        // Accent: Beige-Orange blend for buttons
         accent: {
-          50: '#fff5f3',
-          100: '#ffe4e0',
-          200: '#ffccc4',
-          300: '#ffa99c',
-          400: '#FF7F7F', // Bright Coral Pink
-          500: '#F06292', // Vibrant Rose
-          600: '#EC407A',
-          700: '#D81B60',
-          800: '#AD1457',
-          900: '#880E4F',
-          950: '#4a0728',
+          50: '#fefcf7',
+          100: '#fdf8ed',
+          200: '#f9ecd5',
+          300: '#f4ddb4',
+          400: '#E8C496', // Warm Beige-Orange
+          500: '#D4A574', // Rich Beige-Orange
+          600: '#C08B54',
+          700: '#A37243',
+          800: '#865B35',
+          900: '#6a482a',
+          950: '#3d2817',
         },
-        // Beige/Gold - MORE VIBRANT
+        // Beige tones for backgrounds
         beige: {
-          50: '#FFFDE7',
-          100: '#FFF9C4',
-          200: '#FFF59D', // Bright Lemon
-          300: '#FFF176',
-          400: '#FFEE58', // Vibrant Yellow
-          500: '#FFEB3B',
-          600: '#FDD835',
-          700: '#FBC02D',
-          800: '#F9A825',
-          900: '#F57F17',
-          950: '#8c4a0e',
+          50: '#FEFDFB',
+          100: '#FDF9F3',
+          200: '#F5EDE0',
+          300: '#E8DBC8',
+          400: '#D4C4A8',
+          500: '#BFA882',
+          600: '#A08A62',
+          700: '#7D6B4D',
+          800: '#5C503C',
+          900: '#3D352A',
+          950: '#1f1a15',
         },
-        // Dark shades - slightly warmer
+        // Dark shades - warm charcoal
         dark: {
-          50: '#fafaf8',
-          100: '#f5f5f0',
-          200: '#eeece5',
-          300: '#ddd9cd',
-          400: '#b5ad9e',
-          500: '#8a8175',
-          600: '#6b6359',
-          700: '#4a443d',
-          800: '#2a2622',
-          900: '#1a1815',
-          950: '#0c0b0a',
+          50: '#f7f6f5',
+          100: '#edebe8',
+          200: '#d9d5cf',
+          300: '#bfb8ad',
+          400: '#968c7d',
+          500: '#6d6356',
+          600: '#524a40',
+          700: '#3a352f',
+          800: '#252220',
+          900: '#181614',
+          950: '#0d0c0b',
         },
       },
       fontFamily: {
@@ -103,12 +103,12 @@ const config: Config = {
           '50%': { transform: 'translateY(-20px)' },
         },
         'pulse-glow': {
-          '0%, 100%': { opacity: '0.4' },
-          '50%': { opacity: '0.8' },
+          '0%, 100%': { opacity: '0.3' },
+          '50%': { opacity: '0.6' },
         },
         'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 25px rgba(33, 150, 243, 0.5)' },
-          '50%': { boxShadow: '0 0 50px rgba(33, 150, 243, 0.7)' },
+          '0%, 100%': { boxShadow: '0 0 20px rgba(15, 76, 129, 0.4)' },
+          '50%': { boxShadow: '0 0 40px rgba(15, 76, 129, 0.6)' },
         },
         fadeIn: {
           from: { opacity: '0', transform: 'translateY(10px)' },

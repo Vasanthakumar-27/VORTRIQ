@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -26,12 +26,34 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
+import { progressApi, scenarioApi } from '@/lib/api';
+import { UserProgressStats, ScenarioListItem } from '@/types';
+import VariableProximity from '@/components/VariableProximity';
 
 export default function DashboardPage() {
   const { user, isLoading, isAuthenticated, logout } = useAuth();
   const router = useRouter();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [uploadDetailsOpen, setUploadDetailsOpen] = useState(false);
+  const [stats, setStats] = useState<UserProgressStats | null>(null);
+  const [firstScenarios, setFirstScenarios] = useState<Record<string, number | null>>({
+    learning: null,
+    practice: null,
+    challenge: null,
+  });
+  const welcomeProximityRef = useRef<HTMLDivElement>(null);
+  const modeProximityRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    progressApi.getMyStats().then(setStats).catch(() => {});
+    (['learning', 'practice', 'challenge'] as const).forEach((mode) => {
+      scenarioApi.list(mode).then((res) => {
+        const first = res.scenarios[0]?.id ?? null;
+        setFirstScenarios((prev) => ({ ...prev, [mode]: first }));
+      }).catch(() => {});
+    });
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -40,16 +62,24 @@ export default function DashboardPage() {
   }, [isLoading, isAuthenticated, router]);
 
   const handleStartMode = (mode: string) => {
+    const key = mode.toLowerCase() as 'learning' | 'practice' | 'challenge';
+    const firstId = firstScenarios[key];
     toast.success(`Starting ${mode} mode...`);
-    router.push('/code-editor');
+    if (firstId) {
+      router.push(`/code-editor?mode=${key}&scenario=${firstId}`);
+    } else {
+      router.push('/code-editor');
+    }
   };
 
   const handleQuickAction = (action: string) => {
     switch (action) {
-      case 'practice':
+      case 'practice': {
+        const firstId = firstScenarios['practice'];
         toast.success('Loading random challenge...');
-        router.push('/code-editor');
+        router.push(firstId ? `/code-editor?mode=practice&scenario=${firstId}` : '/code-editor');
         break;
+      }
       case 'progress':
         toast('Progress tracking coming soon!', { icon: '📊' });
         break;
@@ -63,10 +93,10 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-dark-950 flex items-center justify-center">
+      <div className="min-h-screen bg-primary-500 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="animate-spin text-primary-500" size={48} />
-          <p className="text-dark-400 animate-pulse">Loading your dashboard...</p>
+          <p className="text-beige-400 animate-pulse">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -77,7 +107,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-dark-950 bg-grid">
+    <div className="min-h-screen bg-primary-500 bg-grid">
       {/* Modals */}
       <ChangePasswordModal 
         open={changePasswordOpen} 
@@ -88,11 +118,7 @@ export default function DashboardPage() {
         onOpenChange={setUploadDetailsOpen} 
       />
 
-      {/* Ambient Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="orb-primary w-96 h-96 -top-48 right-1/4 opacity-20 animate-pulse-glow" />
-        <div className="orb-secondary w-80 h-80 bottom-0 left-1/4 opacity-20 animate-pulse-glow animation-delay-300" />
-      </div>
+      {/* Ambient Background intentionally left blank for clean look */}
 
       {/* Navigation */}
       <nav className="glass border-b border-dark-700/30 sticky top-0 z-50">
@@ -119,12 +145,23 @@ export default function DashboardPage() {
         {/* Welcome Section */}
         <div className="mb-10 animate-fade-in">
           <div className="flex items-center gap-3 mb-2">
-            <Sparkles className="text-primary-400" size={24} />
-            <span className="text-dark-400">Welcome back</span>
+            <Sparkles className="text-accent-400" size={24} />
+            <span className="text-beige-400">Welcome back</span>
           </div>
-          <h1 className="text-4xl font-bold text-dark-100">
+          <h1 className="text-4xl font-bold text-beige-100 mb-4">
             Ready to debug, <span className="gradient-text">{user.username}</span>?
           </h1>
+          <div ref={welcomeProximityRef} style={{ position: 'relative' }} className="cursor-default">
+            <VariableProximity
+              label="Track your progress, explore scenarios, and level up your engineering skills — one bug at a time."
+              className="text-lg text-beige-400 max-w-2xl leading-relaxed block"
+              fromFontVariationSettings="'wght' 400, 'opsz' 9"
+              toFontVariationSettings="'wght' 800, 'opsz' 40"
+              containerRef={welcomeProximityRef as React.RefObject<HTMLElement>}
+              radius={200}
+              falloff="ease"
+            />
+          </div>
         </div>
 
         {/* Stats Overview */}
@@ -136,7 +173,7 @@ export default function DashboardPage() {
               </div>
               <span className="badge-primary">Today</span>
             </div>
-            <p className="stat-value text-dark-100">0</p>
+            <p className="stat-value text-beige-100">{stats?.correct_count ?? 0}</p>
             <p className="stat-label">Exercises Done</p>
           </div>
 
@@ -147,8 +184,8 @@ export default function DashboardPage() {
               </div>
               <span className="badge-secondary">Streak</span>
             </div>
-            <p className="stat-value text-dark-100">0</p>
-            <p className="stat-label">Day Streak</p>
+            <p className="stat-value text-beige-100">{stats?.total_attempts ?? 0}</p>
+            <p className="stat-label">Total Attempts</p>
           </div>
 
           <div className="card-hover group">
@@ -157,7 +194,7 @@ export default function DashboardPage() {
                 <Target size={24} />
               </div>
             </div>
-            <p className="stat-value text-dark-100">0%</p>
+            <p className="stat-value text-beige-100">{stats ? `${stats.accuracy_rate}%` : '0%'}</p>
             <p className="stat-label">Accuracy Rate</p>
           </div>
 
@@ -167,16 +204,27 @@ export default function DashboardPage() {
                 <Clock size={24} />
               </div>
             </div>
-            <p className="stat-value text-dark-100">0h</p>
+            <p className="stat-value text-beige-100">0h</p>
             <p className="stat-label">Time Trained</p>
           </div>
         </div>
 
         {/* Training Modes */}
         <div className="mb-10 animate-fade-in animation-delay-200">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-dark-100">Choose Your Mode</h2>
-            <span className="text-dark-500 text-sm">Pick a challenge</span>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-beige-100">Choose Your Mode</h2>
+            <span className="text-beige-400 text-sm">Pick a challenge</span>
+          </div>
+          <div ref={modeProximityRef} style={{ position: 'relative' }} className="mb-6 cursor-default">
+            <VariableProximity
+              label="Each mode is designed to build specific engineering skills. Start where you are, grow to where you want to be."
+              className="text-base text-beige-500 leading-relaxed block"
+              fromFontVariationSettings="'wght' 400, 'opsz' 9"
+              toFontVariationSettings="'wght' 800, 'opsz' 40"
+              containerRef={modeProximityRef as React.RefObject<HTMLElement>}
+              radius={200}
+              falloff="ease"
+            />
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -193,15 +241,15 @@ export default function DashboardPage() {
                 </div>
                 <span className="badge-primary">Beginner</span>
               </div>
-              <h3 className="text-xl font-bold text-dark-100 mb-2 group-hover:text-primary-400 transition-colors">
+              <h3 className="text-xl font-bold text-beige-100 mb-2 group-hover:text-primary-400 transition-colors">
                 Learning Mode
               </h3>
-              <p className="text-dark-400 mb-6 text-sm leading-relaxed">
+              <p className="text-beige-400 mb-6 text-sm leading-relaxed">
                 Guided exercises with explanations. Build your foundation with step-by-step tutorials.
               </p>
               <div className="flex items-center justify-between">
-                <div className="text-dark-500 text-sm">
-                  <span className="text-primary-400 font-medium">0</span> / 10 completed
+                <div className="text-beige-400 text-sm">
+                  <span className="text-primary-400 font-medium">{stats?.mode_stats?.learning?.solved ?? 0}</span> / {stats?.mode_stats?.learning?.total ?? 7} completed
                 </div>
                 <button 
                   className="btn-primary py-2 px-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -211,7 +259,7 @@ export default function DashboardPage() {
                 </button>
               </div>
               <div className="mt-4 h-1 bg-dark-800 rounded-full overflow-hidden">
-                <div className="h-full w-0 bg-gradient-to-r from-primary-500 to-primary-400 rounded-full" />
+                <div className="h-full bg-gradient-to-r from-primary-500 to-primary-400 rounded-full transition-all duration-700" style={{ width: `${stats?.mode_stats?.learning ? Math.round(stats.mode_stats.learning.solved / (stats.mode_stats.learning.total || 1) * 100) : 0}%` }} />
               </div>
             </motion.div>
 
@@ -228,15 +276,15 @@ export default function DashboardPage() {
                 </div>
                 <span className="badge-secondary">Intermediate</span>
               </div>
-              <h3 className="text-xl font-bold text-dark-100 mb-2 group-hover:text-secondary-400 transition-colors">
+              <h3 className="text-xl font-bold text-beige-100 mb-2 group-hover:text-secondary-400 transition-colors">
                 Practice Mode
               </h3>
-              <p className="text-dark-400 mb-6 text-sm leading-relaxed">
+              <p className="text-beige-400 mb-6 text-sm leading-relaxed">
                 Real bugs, no hand-holding. Debug actual production-like code scenarios.
               </p>
               <div className="flex items-center justify-between">
-                <div className="text-dark-500 text-sm">
-                  <span className="text-secondary-400 font-medium">0</span> / 20 completed
+                <div className="text-beige-400 text-sm">
+                  <span className="text-secondary-400 font-medium">{stats?.mode_stats?.practice?.solved ?? 0}</span> / {stats?.mode_stats?.practice?.total ?? 7} completed
                 </div>
                 <button 
                   className="btn-secondary py-2 px-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -246,7 +294,7 @@ export default function DashboardPage() {
                 </button>
               </div>
               <div className="mt-4 h-1 bg-dark-800 rounded-full overflow-hidden">
-                <div className="h-full w-0 bg-gradient-to-r from-secondary-500 to-secondary-400 rounded-full" />
+                <div className="h-full bg-gradient-to-r from-secondary-500 to-secondary-400 rounded-full transition-all duration-700" style={{ width: `${stats?.mode_stats?.practice ? Math.round(stats.mode_stats.practice.solved / (stats.mode_stats.practice.total || 1) * 100) : 0}%` }} />
               </div>
             </motion.div>
 
@@ -263,15 +311,15 @@ export default function DashboardPage() {
                 </div>
                 <span className="badge-accent">Advanced</span>
               </div>
-              <h3 className="text-xl font-bold text-dark-100 mb-2 group-hover:text-accent-400 transition-colors">
+              <h3 className="text-xl font-bold text-beige-100 mb-2 group-hover:text-accent-400 transition-colors">
                 Challenge Mode
               </h3>
-              <p className="text-dark-400 mb-6 text-sm leading-relaxed">
+              <p className="text-beige-400 mb-6 text-sm leading-relaxed">
                 Timed challenges under pressure. Simulate real interview and on-call scenarios.
               </p>
               <div className="flex items-center justify-between">
-                <div className="text-dark-500 text-sm">
-                  <span className="text-accent-400 font-medium">0</span> / 15 completed
+                <div className="text-beige-400 text-sm">
+                  <span className="text-accent-400 font-medium">{stats?.mode_stats?.challenge?.solved ?? 0}</span> / {stats?.mode_stats?.challenge?.total ?? 6} completed
                 </div>
                 <button 
                   className="btn-accent py-2 px-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -281,7 +329,7 @@ export default function DashboardPage() {
                 </button>
               </div>
               <div className="mt-4 h-1 bg-dark-800 rounded-full overflow-hidden">
-                <div className="h-full w-0 bg-gradient-to-r from-accent-400 to-accent-300 rounded-full" />
+                <div className="h-full bg-gradient-to-r from-accent-400 to-accent-300 rounded-full transition-all duration-700" style={{ width: `${stats?.mode_stats?.challenge ? Math.round(stats.mode_stats.challenge.solved / (stats.mode_stats.challenge.total || 1) * 100) : 0}%` }} />
               </div>
             </motion.div>
           </div>
@@ -292,7 +340,7 @@ export default function DashboardPage() {
           {/* Recent Activity */}
           <div className="lg:col-span-2 card">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-dark-100">Recent Activity</h3>
+              <h3 className="text-lg font-bold text-beige-100">Recent Activity</h3>
               <Link href="#" className="text-primary-400 hover:text-primary-300 text-sm font-medium flex items-center gap-1">
                 View all <ChevronRight size={16} />
               </Link>
@@ -302,8 +350,8 @@ export default function DashboardPage() {
               <div className="w-16 h-16 rounded-2xl bg-dark-800/50 flex items-center justify-center mb-4">
                 <Code2 className="text-dark-600" size={32} />
               </div>
-              <h4 className="text-dark-200 font-medium mb-2">No activity yet</h4>
-              <p className="text-dark-500 text-sm max-w-xs">
+              <h4 className="text-beige-200 font-medium mb-2">No activity yet</h4>
+              <p className="text-beige-400 text-sm max-w-xs">
                 Start your first exercise to begin tracking your progress here.
               </p>
             </div>
@@ -311,7 +359,7 @@ export default function DashboardPage() {
 
           {/* Quick Actions */}
           <div className="card">
-            <h3 className="text-lg font-bold text-dark-100 mb-6">Quick Actions</h3>
+            <h3 className="text-lg font-bold text-beige-100 mb-6">Quick Actions</h3>
             
             <div className="space-y-3">
               <motion.button 
@@ -324,8 +372,8 @@ export default function DashboardPage() {
                   <Zap className="text-primary-400" size={20} />
                 </div>
                 <div>
-                  <p className="text-dark-100 font-medium group-hover:text-primary-400 transition-colors">Quick Practice</p>
-                  <p className="text-dark-500 text-sm">Random bug challenge</p>
+                  <p className="text-beige-100 font-medium group-hover:text-primary-400 transition-colors">Quick Practice</p>
+                  <p className="text-beige-400 text-sm">Random bug challenge</p>
                 </div>
               </motion.button>
 
@@ -339,8 +387,8 @@ export default function DashboardPage() {
                   <TrendingUp className="text-secondary-400" size={20} />
                 </div>
                 <div>
-                  <p className="text-dark-100 font-medium group-hover:text-secondary-400 transition-colors">View Progress</p>
-                  <p className="text-dark-500 text-sm">See your analytics</p>
+                  <p className="text-beige-100 font-medium group-hover:text-secondary-400 transition-colors">View Progress</p>
+                  <p className="text-beige-400 text-sm">See your analytics</p>
                 </div>
               </motion.button>
 
@@ -354,13 +402,15 @@ export default function DashboardPage() {
                   <Award className="text-accent-400" size={20} />
                 </div>
                 <div>
-                  <p className="text-dark-100 font-medium group-hover:text-accent-400 transition-colors">Achievements</p>
-                  <p className="text-dark-500 text-sm">View your badges</p>
+                  <p className="text-beige-100 font-medium group-hover:text-accent-400 transition-colors">Achievements</p>
+                  <p className="text-beige-400 text-sm">View your badges</p>
                 </div>
               </motion.button>
             </div>
           </div>
         </div>
+
+
       </main>
     </div>
   );

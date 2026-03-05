@@ -106,7 +106,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-dark-950 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="animate-spin text-primary-500" size={48} />
-          <p className="text-dark-400 animate-pulse">Loading profile...</p>
+          <p className="text-beige-400 animate-pulse">Loading profile...</p>
         </div>
       </div>
     );
@@ -148,11 +148,11 @@ export default function ProfilePage() {
             <div className="flex items-center gap-4">
               <Link 
                 href="/dashboard"
-                className="p-2 rounded-lg bg-dark-800/50 hover:bg-dark-800 text-dark-400 hover:text-white transition-colors"
+                className="p-2 rounded-lg bg-dark-800/50 hover:bg-dark-800 text-beige-400 hover:text-white transition-colors"
               >
                 <ArrowLeft size={20} />
               </Link>
-              <h1 className="text-xl font-bold text-dark-100">Profile Settings</h1>
+              <h1 className="text-xl font-bold text-beige-100">Profile Settings</h1>
             </div>
           </div>
         </div>
@@ -187,8 +187,8 @@ export default function ProfilePage() {
               </div>
               
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-dark-100">{user.username}</h2>
-                <p className="text-dark-400 flex items-center gap-2">
+                <h2 className="text-2xl font-bold text-beige-100">{user.username}</h2>
+                <p className="text-beige-400 flex items-center gap-2">
                   <Mail size={14} />
                   {user.email}
                 </p>
@@ -219,19 +219,19 @@ export default function ProfilePage() {
           <Tabs.List className="flex gap-2 p-1 bg-dark-900/50 rounded-xl border border-dark-800/50">
             <Tabs.Trigger 
               value="account"
-              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-dark-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
+              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-beige-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
             >
               Account
             </Tabs.Trigger>
             <Tabs.Trigger 
               value="security"
-              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-dark-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
+              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-beige-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
             >
               Security
             </Tabs.Trigger>
             <Tabs.Trigger 
               value="preferences"
-              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-dark-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
+              className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-beige-400 hover:text-white transition-colors data-[state=active]:bg-dark-800 data-[state=active]:text-white"
             >
               Preferences
             </Tabs.Trigger>
@@ -247,7 +247,7 @@ export default function ProfilePage() {
               {/* Account Info Card */}
               <div className="card">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-bold text-dark-100">Account Information</h3>
+                  <h3 className="text-lg font-bold text-beige-100">Account Information</h3>
                   {!isEditing ? (
                     <button
                       onClick={() => setIsEditing(true)}
@@ -262,11 +262,11 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         Username
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                         <input
                           type="text"
                           {...register('username')}
@@ -283,11 +283,11 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <label className="block text-dark-200 text-sm font-medium mb-2">
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-500" size={18} />
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
                         <input
                           type="email"
                           {...register('email')}
@@ -338,7 +338,7 @@ export default function ProfilePage() {
 
               {/* Account Status Card */}
               <div className="card">
-                <h3 className="text-lg font-bold text-dark-100 mb-6">Account Status</h3>
+                <h3 className="text-lg font-bold text-beige-100 mb-6">Account Status</h3>
                 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl bg-dark-800/50 border border-dark-700/30">
@@ -384,7 +384,7 @@ export default function ProfilePage() {
                       </div>
                       <span className="text-dark-300 font-medium">Member Since</span>
                     </div>
-                    <p className="text-lg font-semibold text-dark-100">
+                    <p className="text-lg font-semibold text-beige-100">
                       {new Date(user.created_at).toLocaleDateString('en-US', {
                         month: 'long',
                         day: 'numeric',
@@ -400,7 +400,7 @@ export default function ProfilePage() {
                       </div>
                       <span className="text-dark-300 font-medium">User ID</span>
                     </div>
-                    <p className="text-lg font-semibold text-dark-100">
+                    <p className="text-lg font-semibold text-beige-100">
                       #{user.id}
                     </p>
                   </div>
@@ -417,7 +417,7 @@ export default function ProfilePage() {
               className="space-y-6"
             >
               <div className="card">
-                <h3 className="text-lg font-bold text-dark-100 mb-6">Security Settings</h3>
+                <h3 className="text-lg font-bold text-beige-100 mb-6">Security Settings</h3>
                 
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl bg-dark-800/50 border border-dark-700/30 flex items-center justify-between">
@@ -426,8 +426,8 @@ export default function ProfilePage() {
                         <Lock className="text-secondary-400" size={24} />
                       </div>
                       <div>
-                        <p className="text-dark-100 font-medium">Password</p>
-                        <p className="text-dark-500 text-sm">Last changed: Never</p>
+                        <p className="text-beige-100 font-medium">Password</p>
+                        <p className="text-dark-400 text-sm">Last changed: Never</p>
                       </div>
                     </div>
                     <button
@@ -444,8 +444,8 @@ export default function ProfilePage() {
                         <Shield className="text-primary-400" size={24} />
                       </div>
                       <div>
-                        <p className="text-dark-100 font-medium">Two-Factor Authentication</p>
-                        <p className="text-dark-500 text-sm">Add an extra layer of security</p>
+                        <p className="text-beige-100 font-medium">Two-Factor Authentication</p>
+                        <p className="text-dark-400 text-sm">Add an extra layer of security</p>
                       </div>
                     </div>
                     <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '🔐' })}>
@@ -456,11 +456,11 @@ export default function ProfilePage() {
                   <div className="p-4 rounded-xl bg-dark-800/50 border border-dark-700/30 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl bg-dark-700/50 flex items-center justify-center">
-                        <Globe className="text-dark-400" size={24} />
+                        <Globe className="text-beige-400" size={24} />
                       </div>
                       <div>
-                        <p className="text-dark-100 font-medium">Active Sessions</p>
-                        <p className="text-dark-500 text-sm">Manage your logged in devices</p>
+                        <p className="text-beige-100 font-medium">Active Sessions</p>
+                        <p className="text-dark-400 text-sm">Manage your logged in devices</p>
                       </div>
                     </div>
                     <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '💻' })}>
@@ -480,7 +480,7 @@ export default function ProfilePage() {
               className="space-y-6"
             >
               <div className="card">
-                <h3 className="text-lg font-bold text-dark-100 mb-6">Preferences</h3>
+                <h3 className="text-lg font-bold text-beige-100 mb-6">Preferences</h3>
                 
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl bg-dark-800/50 border border-dark-700/30 flex items-center justify-between">
@@ -489,8 +489,8 @@ export default function ProfilePage() {
                         <Settings className="text-primary-400" size={24} />
                       </div>
                       <div>
-                        <p className="text-dark-100 font-medium">Editor Theme</p>
-                        <p className="text-dark-500 text-sm">Customize your code editor appearance</p>
+                        <p className="text-beige-100 font-medium">Editor Theme</p>
+                        <p className="text-dark-400 text-sm">Customize your code editor appearance</p>
                       </div>
                     </div>
                     <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '🎨' })}>
@@ -504,8 +504,8 @@ export default function ProfilePage() {
                         <Mail className="text-secondary-400" size={24} />
                       </div>
                       <div>
-                        <p className="text-dark-100 font-medium">Email Notifications</p>
-                        <p className="text-dark-500 text-sm">Manage email preferences</p>
+                        <p className="text-beige-100 font-medium">Email Notifications</p>
+                        <p className="text-dark-400 text-sm">Manage email preferences</p>
                       </div>
                     </div>
                     <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '📧' })}>

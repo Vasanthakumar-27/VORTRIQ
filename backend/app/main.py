@@ -10,6 +10,8 @@ from app.config import settings
 from app.database import engine, Base
 from app.api.routes.auth import router as auth_router
 from app.api.routes.execution import router as execution_router
+from app.api.routes.scenarios import router as scenarios_router, progress_router
+from app.seed_scenarios import seed as seed_scenarios
 
 
 @asynccontextmanager
@@ -20,6 +22,7 @@ async def lifespan(app: FastAPI):
     """
     # Create tables on startup
     Base.metadata.create_all(bind=engine)
+    seed_scenarios()
     yield
     # Cleanup on shutdown (if needed)
 
@@ -76,6 +79,16 @@ app.include_router(
 
 app.include_router(
     execution_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    scenarios_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    progress_router,
     prefix=settings.API_V1_PREFIX
 )
 
