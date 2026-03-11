@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import GooeyNav from '../components/GooeyNav';
 import {
   Code2, Bug, Timer, TrendingUp, ChevronRight, Sparkles, Zap, Shield, Cpu,
   Terminal, AlertTriangle, GitBranch, BookOpen, Target, BarChart3, ArrowRight,
-  ExternalLink,
+  ExternalLink, Github, Linkedin, Mail, Users, MessageSquare, Map, GraduationCap,
+  Layers, DollarSign,
 } from 'lucide-react';
 import DecryptedText from '../components/DecryptedText';
 import VariableProximity from '../components/VariableProximity';
@@ -33,9 +35,34 @@ const NAV_DROPDOWN: (NavDropdownItem[] | null)[] = [
     { icon: AlertTriangle, title: 'Bug Patterns',  desc: 'Off-by-one, type errors, logic and scope bugs', href: '#curriculum' },
     { icon: GitBranch,     title: 'Algorithms',    desc: 'Lists, dicts, sorting & searching problems', href: '#curriculum' },
   ],
+  // Learning
+  [
+    { icon: GraduationCap, title: 'Challenge Browser', desc: 'Browse all 50+ scenarios by difficulty and topic', href: '/learning' },
+    { icon: Layers,        title: 'Skill Tracks',      desc: 'Structured paths from beginner to advanced Python', href: '#curriculum' },
+    { icon: BarChart3,     title: 'Your Progress',     desc: 'View your stats, streaks, and completed scenarios', href: '/dashboard' },
+  ],
+  // Community
+  [
+    { icon: MessageSquare, title: 'Discord',     desc: 'Join our live community of engineers and learners', href: '#' },
+    { icon: Users,         title: 'Leaderboard', desc: 'Compete with peers and climb the global rankings', href: '#' },
+    { icon: Map,           title: 'Roadmap',     desc: 'See what features and languages are coming next', href: '#' },
+  ],
   // About — no dropdown
   null,
 ];
+
+// ── Shared animation variants ──────────────────────────────────────────────
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const fadeUp = {
+  hidden: { opacity: 0, y: 48 },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+};
+const stagger = {
+  hidden: {},
+  show:   { transition: { staggerChildren: 0.10 } },
+};
+const fadeLeft  = { hidden: { opacity: 0, x: -48 }, show: { opacity: 1, x: 0, transition: { duration: 0.55, ease: EASE } } };
+const fadeRight = { hidden: { opacity: 0, x:  48 }, show: { opacity: 1, x: 0, transition: { duration: 0.55, ease: EASE } } };
 
 export default function Home() {
   const heroProximityRef = useRef<HTMLDivElement>(null);
@@ -87,7 +114,9 @@ export default function Home() {
                   { label: 'How It Works', onClick: () => { setActiveNavIndex(0); scrollTo('how-it-works'); setOpenNav(null); } },
                   { label: 'Features',     onClick: () => { setActiveNavIndex(1); scrollTo('features'); setOpenNav(null); } },
                   { label: 'Curriculum',   onClick: () => { setActiveNavIndex(2); scrollTo('curriculum'); setOpenNav(null); } },
-                  { label: 'About',        onClick: () => { setActiveNavIndex(3); scrollTo('about'); setOpenNav(null); } },
+                  { label: 'Learning',     onClick: () => { setActiveNavIndex(3); window.location.href = '/learning'; setOpenNav(null); } },
+                  { label: 'Community',    onClick: () => { setActiveNavIndex(4); setOpenNav(null); } },
+                  { label: 'About',        onClick: () => { setActiveNavIndex(5); scrollTo('about'); setOpenNav(null); } },
                 ]}
                 activeIndex={activeNavIndex}
                 blobClassName="bg-white/12"
@@ -106,7 +135,11 @@ export default function Home() {
                       <button
                         key={title}
                         type="button"
-                        onClick={() => { href && scrollTo(href.slice(1)); setOpenNav(null); }}
+                        onClick={() => {
+                          if (href?.startsWith('/')) { window.location.href = href; }
+                          else if (href) { scrollTo(href.slice(1)); }
+                          setOpenNav(null);
+                        }}
                         className="flex flex-col gap-1.5 p-3 rounded-xl hover:bg-white/6 transition-colors text-left group cursor-pointer"
                       >
                         <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-primary-400/15 group-hover:bg-primary-400/25 transition-colors">
@@ -148,14 +181,12 @@ export default function Home() {
                   text="Build Real"
                   animateOn="view"
                   speed={30}
-                  maxIterations={10}
                   className="text-beige-100 block"
                 />
                 <DecryptedText
                   text="Engineering Skills"
                   animateOn="view"
                   speed={25}
-                  maxIterations={10}
                   className="gradient-text block"
                 />
               </h1>
@@ -269,7 +300,13 @@ export default function Home() {
 
       {/* -- PROBLEM SECTION --------------------------------------- */}
       <section className="relative py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
+        <motion.div
+          className="max-w-4xl mx-auto text-center"
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
           <span className="badge-secondary mb-6 inline-block">The Problem</span>
           <h2 className="text-4xl md:text-5xl font-bold mb-8">
             <DecryptedText text="Why Traditional Coding Learning Falls Short" animateOn="view" speed={25} className="text-beige-100" />
@@ -279,12 +316,18 @@ export default function Home() {
             <p>This gap between learning and real-world problem solving often leaves developers unprepared.</p>
             <p className="text-beige-100 font-semibold text-xl">VORTRIQ bridges that gap.</p>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* -- WHAT IS VORTRIQ ----------------------------------------- */}
       <section className="relative py-20 px-4 bg-primary-600/10">
-        <div className="max-w-4xl mx-auto text-center">
+        <motion.div
+          className="max-w-4xl mx-auto text-center"
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
           <span className="badge-primary mb-6 inline-block">About</span>
           <h2 className="text-4xl md:text-5xl font-bold mb-8">
             <DecryptedText text="What is VORTRIQ?" animateOn="view" speed={30} className="text-beige-100" />
@@ -293,7 +336,7 @@ export default function Home() {
             <p>VORTRIQ is an interactive learning platform designed to build real engineering capability. Instead of passive tutorials, VORTRIQ provides hands-on coding environments where developers solve realistic problems and improve their technical thinking.</p>
             <p>From beginners to experienced developers, VORTRIQ helps you develop the skills needed to perform in real development environments.</p>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* -- HOW IT WORKS ------------------------------------------- */}
@@ -307,7 +350,13 @@ export default function Home() {
             <p className="text-xl text-beige-400">Three steps to becoming a better developer</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <motion.div
+            className="grid md:grid-cols-3 gap-8"
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.15 }}
+          >
             {[
               {
                 step: '01', icon: BookOpen, title: 'Step 1 – Learn',
@@ -328,7 +377,7 @@ export default function Home() {
                 numClass: 'text-secondary-500/10',
               },
             ].map(({ step, icon: Icon, title, desc, iconClass, bgClass, numClass }) => (
-              <div key={step} className="relative group card-hover p-8 text-center">
+              <motion.div key={step} variants={fadeUp} className="relative group card-hover p-8 text-center">
                 <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transition-all ${bgClass}`}>
                   <Icon className={iconClass} size={28} />
                 </div>
@@ -339,9 +388,9 @@ export default function Home() {
                   <DecryptedText text={title} animateOn="hover" speed={25} />
                 </h3>
                 <p className="text-beige-400 leading-relaxed text-sm">{desc}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -358,9 +407,15 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-8 items-stretch">
+          <motion.div
+            className="flex flex-col md:flex-row gap-8 items-stretch"
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.15 }}
+          >
             {/* Learning */}
-            <div className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
+            <motion.div variants={fadeUp} className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
               <div className="icon-primary mb-6"><Code2 size={32} /></div>
               <div className="badge-primary mb-4">Guided · Beginner</div>
               <h3 className="text-2xl font-bold mb-3 text-beige-100 group-hover:text-primary-300 transition-colors">
@@ -375,10 +430,10 @@ export default function Home() {
                   <ChevronRight size={14} />
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Practice */}
-            <div className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
+            <motion.div variants={fadeUp} className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
               <div className="icon-secondary mb-6"><Bug size={32} /></div>
               <div className="badge-secondary mb-4">Hands-On · Intermediate</div>
               <h3 className="text-2xl font-bold mb-3 text-beige-100 group-hover:text-secondary-300 transition-colors">
@@ -393,10 +448,10 @@ export default function Home() {
                   <ChevronRight size={14} />
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Challenge */}
-            <div className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
+            <motion.div variants={fadeUp} className="group card-hover cursor-pointer flex-1 flex flex-col items-center p-8 hover:-translate-y-2 transition-transform duration-300">
               <div className="icon-accent mb-6"><Timer size={32} /></div>
               <div className="badge-accent mb-4">Timed · Advanced</div>
               <h3 className="text-2xl font-bold mb-3 text-beige-100 group-hover:text-secondary-300 transition-colors">
@@ -411,8 +466,8 @@ export default function Home() {
                   <ChevronRight size={14} />
                 </span>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
@@ -425,7 +480,13 @@ export default function Home() {
               <DecryptedText text="Features Built for Real Developers" animateOn="view" speed={30} className="text-beige-100" />
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.1 }}
+          >
             {[
               { icon: Code2,      color: 'text-primary-400',   bg: 'bg-primary-500/15',   title: 'Real-World Coding Challenges',   desc: 'Practice solving realistic programming problems instead of artificial exercises.' },
               { icon: Terminal,   color: 'text-secondary-400', bg: 'bg-secondary-500/15', title: 'Interactive Coding Environment',  desc: 'Write and run code directly in the platform while learning and experimenting.' },
@@ -434,7 +495,7 @@ export default function Home() {
               { icon: Zap,        color: 'text-purple-400',    bg: 'bg-purple-500/15',    title: 'Hands-On Learning',              desc: 'Learn by doing — not by just watching tutorials.' },
               { icon: Shield,     color: 'text-blue-400',      bg: 'bg-blue-500/15',      title: 'Safe Practice Environment',      desc: 'Experiment freely in a sandboxed environment with no consequences for failure.' },
             ].map(({ icon: Icon, color, bg, title, desc }) => (
-              <div key={title} className="card-hover p-6">
+              <motion.div key={title} variants={fadeUp} className="card-hover p-6">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${bg}`}>
                   <Icon className={color} size={22} />
                 </div>
@@ -442,13 +503,13 @@ export default function Home() {
                   <DecryptedText text={title} animateOn="hover" speed={25} />
                 </h3>
                 <p className="text-beige-400 text-sm leading-relaxed">{desc}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* -- WHAT YOU'LL DEBUG (Curriculum) ------------------------- */}}
+      {/* -- WHAT YOU'LL DEBUG (Curriculum) ------------------------- */}
       <section id="curriculum" className="relative py-24 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
@@ -461,7 +522,13 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <motion.div
+            className="grid grid-cols-2 md:grid-cols-4 gap-4"
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.1 }}
+          >
             {[
               { icon: AlertTriangle, title: 'Null References',     desc: 'Handle None safely',       count: '12 scenarios', color: 'text-yellow-400' },
               { icon: Timer,         title: 'Off-By-One Errors',   desc: 'Index & boundary bugs',   count: '8 scenarios',  color: 'text-blue-400'   },
@@ -472,7 +539,7 @@ export default function Home() {
               { icon: GitBranch,     title: 'Async Bugs',          desc: 'Concurrent code issues',  count: '7 scenarios',  color: 'text-cyan-400'   },
               { icon: Terminal,      title: 'API Failures',        desc: 'HTTP & response bugs',    count: '11 scenarios', color: 'text-pink-400'   },
             ].map(({ icon: Icon, title, desc, count, color }) => (
-              <div key={title} className="card-hover p-5 text-center group cursor-default">
+              <motion.div key={title} variants={fadeUp} className="card-hover p-5 text-center group cursor-default">
                 <div className="w-10 h-10 rounded-xl bg-primary-900/50 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                   <Icon className={color} size={18} />
                 </div>
@@ -481,9 +548,9 @@ export default function Home() {
                 </h4>
                 <p className="text-beige-500 text-xs mb-2">{desc}</p>
                 <span className={`text-xs font-mono ${color} opacity-70`}>{count}</span>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           <div className="text-center mt-10">
             <Link href="/register" className="btn-outline inline-flex items-center gap-2">
@@ -496,7 +563,13 @@ export default function Home() {
 
       {/* -- PLATFORM PREVIEW --------------------------------------- */}
       <section className="relative py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
+        <motion.div
+          className="max-w-4xl mx-auto text-center"
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
           <span className="badge-primary mb-6 inline-block">Platform</span>
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             <DecryptedText text="Train Like a Real Engineer" animateOn="view" speed={30} className="text-beige-100" />
@@ -509,14 +582,19 @@ export default function Home() {
             <Sparkles size={18} />
             <DecryptedText text="Start Training Today" animateOn="hover" speed={20} />
           </Link>
-        </div>
+        </motion.div>
       </section>
 
       {/* -- WHY VORTRIQ -------------------------------------------- */}
       <section className="relative py-24 px-4 bg-primary-600/10" id="about">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <motion.div
+              variants={fadeLeft}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.2 }}
+            >
               <span className="badge-beige mb-6 inline-block">Why Different</span>
               <h2 className="text-4xl md:text-5xl font-bold mb-6 text-beige-100">
                 Why{' '}
@@ -556,9 +634,15 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
-            <div className="space-y-4">
+            <motion.div
+              className="space-y-4"
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.2 }}
+            >
               {/* Traditional Learning */}
               <div className="card border-red-500/20 p-6">
                 <h3 className="font-bold text-beige-100 mb-4 flex items-center gap-2">
@@ -594,14 +678,20 @@ export default function Home() {
                   <DecryptedText text="Start Practicing Now" animateOn="hover" speed={20} />
                 </Link>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* -- CTA ---------------------------------------------------- */}
       <section className="relative py-24 px-4">
-        <div className="max-w-4xl mx-auto">
+        <motion.div
+          className="max-w-4xl mx-auto"
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
           <div className="card-glow text-center p-14 border-secondary-500/20 relative overflow-hidden">
             <div className="absolute -top-12 -right-12 w-48 h-48 bg-secondary-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-primary-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -625,7 +715,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* -- FOOTER ------------------------------------------------- */}
@@ -650,6 +740,34 @@ export default function Home() {
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-green-500/15 text-green-300 border border-green-500/25">
                   ?? Live
                 </span>
+              </div>
+              {/* Social links */}
+              <div className="flex items-center gap-3 mt-5">
+                <a
+                  href="mailto:support@vortriq.com"
+                  aria-label="Email us"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-dark-800/60 border border-dark-700/40 text-beige-400 hover:text-secondary-300 hover:border-secondary-500/40 transition-all duration-200 hover:scale-110"
+                >
+                  <Mail size={15} />
+                </a>
+                <a
+                  href="https://github.com/vortriq"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-dark-800/60 border border-dark-700/40 text-beige-400 hover:text-beige-100 hover:border-beige-400/40 transition-all duration-200 hover:scale-110"
+                >
+                  <Github size={15} />
+                </a>
+                <a
+                  href="https://linkedin.com/company/vortriq"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-dark-800/60 border border-dark-700/40 text-beige-400 hover:text-blue-400 hover:border-blue-500/40 transition-all duration-200 hover:scale-110"
+                >
+                  <Linkedin size={15} />
+                </a>
               </div>
             </div>
 
@@ -702,16 +820,38 @@ export default function Home() {
             {/* Info */}
             <div>
               <h4 className="font-semibold text-beige-200 mb-5 uppercase tracking-widest text-xs">
-                Info
+                Connect
               </h4>
               <ul className="space-y-3 mb-6">
                 <li>
                   <a
                     href="mailto:support@vortriq.com"
-                    className="nav-link text-sm flex items-center gap-2"
+                    className="nav-link text-sm flex items-center gap-2.5 group"
                   >
-                    <ExternalLink size={12} />
+                    <Mail size={14} className="text-secondary-400 group-hover:scale-110 transition-transform" />
                     support@vortriq.com
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/vortriq"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nav-link text-sm flex items-center gap-2.5 group"
+                  >
+                    <Github size={14} className="text-beige-400 group-hover:scale-110 transition-transform" />
+                    github.com/vortriq
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://linkedin.com/company/vortriq"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nav-link text-sm flex items-center gap-2.5 group"
+                  >
+                    <Linkedin size={14} className="text-blue-400 group-hover:scale-110 transition-transform" />
+                    linkedin.com/company/vortriq
                   </a>
                 </li>
               </ul>

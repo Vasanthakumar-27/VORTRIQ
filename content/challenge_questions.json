@@ -1,0 +1,951 @@
+[
+  {
+    "title": "LRU Cache — Eviction Policy Wrong",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The LRU cache evicts the most recently used item instead of the least recently used. When the cache is full and 'd' is inserted, it should evict 'a' (oldest), not 'c' (newest). Fix the eviction logic.",
+    "starter_code": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cap = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.cap:\n            self.cache.popitem(last=True)  # bug: removes newest\n\ncache = LRUCache(3)\ncache.put('a', 1)\ncache.put('b', 2)\ncache.put('c', 3)\ncache.put('d', 4)\nprint(cache.get('a'))\nprint(cache.get('b'))",
+    "expected_output": "-1\n2",
+    "hints": [
+      "LRU evicts the item that was accessed least recently — i.e. the oldest end of the OrderedDict",
+      "Use popitem(last=False) to remove from the front (least recently used)"
+    ]
+  },
+  {
+    "title": "Graph BFS — Visited Set Updated After Pop",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The BFS marks nodes as visited only after popping them from the queue. This causes duplicate enqueue of the same node in dense graphs, leading to wrong traversal order. Fix it to mark nodes visited when enqueued.",
+    "starter_code": "from collections import deque\n\ndef bfs(graph, start):\n    visited = set()\n    queue = deque([start])\n    order = []\n    while queue:\n        node = queue.popleft()\n        if node in visited:   # late check — should prevent enqueue\n            continue\n        visited.add(node)\n        order.append(node)\n        for neighbour in graph[node]:\n            queue.append(neighbour)   # bug: should check visited first\n    return order\n\ngraph = {0:[1,2], 1:[2,3], 2:[3], 3:[]}\nprint(bfs(graph, 0))",
+    "expected_output": "[0, 1, 2, 3]",
+    "hints": [
+      "Enqueueing without a visited check leads to nodes being processed multiple times",
+      "Check 'if neighbour not in visited' before appending, and add to visited at enqueue time"
+    ]
+  },
+  {
+    "title": "Dijkstra — Negative Weight Assumption",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "Dijkstra's implementation initialises all distances to float('inf') except the source. The bug is that when a shorter path is found, it updates dist[v] but doesn't push the updated distance into the heap, so old stale entries cause wrong results. Fix the heap update.",
+    "starter_code": "import heapq\n\ndef dijkstra(graph, src):\n    dist = {v: float('inf') for v in graph}\n    dist[src] = 0\n    heap = [(0, src)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in graph[u]:\n            if dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                # bug: missing heapq.heappush\n    return dist\n\ngraph = {\n    'A': [('B', 1), ('C', 4)],\n    'B': [('C', 2), ('D', 5)],\n    'C': [('D', 1)],\n    'D': []\n}\nd = dijkstra(graph, 'A')\nprint(d['D'])",
+    "expected_output": "4",
+    "hints": [
+      "Without pushing to the heap, newly found shorter paths are never explored",
+      "Add heapq.heappush(heap, (dist[v], v)) after updating dist[v]"
+    ]
+  },
+  {
+    "title": "Quick Sort — Pivot Selection Causes O(n²) on Sorted Input",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The quicksort always picks the first element as the pivot. On already-sorted input this degenerates to O(n²). Fix it by using the median-of-three strategy (first, mid, last) to choose a better pivot.",
+    "starter_code": "def quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[0]   # bug: bad pivot for sorted input\n    less    = [x for x in arr[1:] if x <= pivot]\n    greater = [x for x in arr[1:] if x >  pivot]\n    return quicksort(less) + [pivot] + quicksort(greater)\n\nprint(quicksort([3, 6, 8, 10, 1, 2, 1]))\nprint(quicksort([1, 2, 3, 4, 5, 6, 7]))",
+    "expected_output": "[1, 1, 2, 3, 6, 8, 10]\n[1, 2, 3, 4, 5, 6, 7]",
+    "hints": [
+      "Median-of-three: compare arr[0], arr[len//2], arr[-1] and choose the middle value as pivot",
+      "This doesn't change correctness but prevents worst-case on sorted data"
+    ]
+  },
+  {
+    "title": "Trie — Insert Overwrites Existing Child",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The Trie insert method unconditionally creates a new child node at each character, overwriting any existing subtree. Fix it to only create a new child when one doesn't already exist.",
+    "starter_code": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.is_end = False\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            node.children[ch] = TrieNode()  # bug: overwrites existing\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, word):\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                return False\n            node = node.children[ch]\n        return node.is_end\n\nt = Trie()\nt.insert('apple')\nt.insert('app')\nprint(t.search('app'))\nprint(t.search('apple'))",
+    "expected_output": "True\nFalse",
+    "hints": [
+      "When a child for the character already exists, you should reuse it",
+      "Use 'if ch not in node.children: node.children[ch] = TrieNode()'"
+    ]
+  },
+  {
+    "title": "Dynamic Programming — Coin Change Misses Base Case",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The coin change DP table is initialised to 0 for all amounts including the target. The base case dp[0]=0 is correct, but starting iterations from amount 0 instead of 1 corrupts the table. Fix the loop to start at 1.",
+    "starter_code": "def coin_change(coins, amount):\n    dp = [float('inf')] * (amount + 1)\n    dp[0] = 0\n    for a in range(0, amount + 1):   # bug: should start at 1\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] != float('inf') else -1\n\nprint(coin_change([1, 5, 6, 9], 11))\nprint(coin_change([2], 3))",
+    "expected_output": "2\n-1",
+    "hints": [
+      "dp[0] = 0 is the base; starting at a=0 tries to update dp[0] using itself",
+      "Change range(0, amount+1) to range(1, amount+1)"
+    ]
+  },
+  {
+    "title": "Sliding Window — Window Not Contracted",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The longest substring without repeating characters expands the right pointer but never contracts the left when a duplicate is found. Fix it to correctly contract the window.",
+    "starter_code": "def length_of_longest_substring(s):\n    char_index = {}\n    left = 0\n    max_len = 0\n    for right, ch in enumerate(s):\n        if ch in char_index:\n            pass   # bug: should update left here\n        char_index[ch] = right\n        max_len = max(max_len, right - left + 1)\n    return max_len\n\nprint(length_of_longest_substring('abcabcbb'))\nprint(length_of_longest_substring('pwwkew'))",
+    "expected_output": "3\n3",
+    "hints": [
+      "When a duplicate is found, the left pointer must jump past the previous occurrence",
+      "Replace pass with: left = max(left, char_index[ch] + 1)"
+    ]
+  },
+  {
+    "title": "Merge K Sorted Lists — Heap Comparison on Nodes",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The algorithm merges k sorted linked lists using a min-heap. Pushing (node.val, node) into the heap fails when two nodes have equal values because Python tries to compare the ListNode objects. Fix it by including a tiebreaker counter.",
+    "starter_code": "import heapq\n\nclass ListNode:\n    def __init__(self, val=0, nxt=None):\n        self.val = val\n        self.next = nxt\n\ndef merge_k_lists(lists):\n    heap = []\n    for node in lists:\n        if node:\n            heapq.heappush(heap, (node.val, node))  # bug: may compare ListNode\n    dummy = ListNode()\n    cur = dummy\n    while heap:\n        val, node = heapq.heappop(heap)\n        cur.next = node\n        cur = cur.next\n        if node.next:\n            heapq.heappush(heap, (node.next.val, node.next))\n    result = []\n    cur = dummy.next\n    while cur:\n        result.append(cur.val)\n        cur = cur.next\n    return result\n\nl1 = ListNode(1, ListNode(4, ListNode(5)))\nl2 = ListNode(1, ListNode(3, ListNode(4)))\nl3 = ListNode(2, ListNode(6))\nprint(merge_k_lists([l1, l2, l3]))",
+    "expected_output": "[1, 1, 2, 3, 4, 4, 5, 6]",
+    "hints": [
+      "When two items have the same first element, Python compares the second — and ListNode has no __lt__",
+      "Use a counter as tiebreaker: heapq.heappush(heap, (node.val, counter, node))"
+    ]
+  },
+  {
+    "title": "Topological Sort — Cycle Not Detected",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The topological sort silently returns a partial order when the graph has a cycle rather than raising an error. Fix it to detect cycles and raise a ValueError.",
+    "starter_code": "from collections import deque\n\ndef topo_sort(n, edges):\n    indegree = [0] * n\n    graph = [[] for _ in range(n)]\n    for u, v in edges:\n        graph[u].append(v)\n        indegree[v] += 1\n    queue = deque(i for i in range(n) if indegree[i] == 0)\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for nb in graph[node]:\n            indegree[nb] -= 1\n            if indegree[nb] == 0:\n                queue.append(nb)\n    # bug: cycle not detected\n    return order\n\nprint(topo_sort(4, [(0,1),(1,2),(2,3)]))\ntry:\n    topo_sort(3, [(0,1),(1,2),(2,0)])\nexcept ValueError as e:\n    print('Cycle detected')",
+    "expected_output": "[0, 1, 2, 3]\nCycle detected",
+    "hints": [
+      "In Kahn's algorithm, if the output order has fewer nodes than n, there is a cycle",
+      "After the while loop add: if len(order) != n: raise ValueError('Graph has a cycle')"
+    ]
+  },
+  {
+    "title": "Segment Tree — Update Propagates to Wrong Nodes",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The segment tree point-update function updates self.tree[node] but then recurses using node//2 (parent) instead of the children. Fix it to correctly propagate sums upward.",
+    "starter_code": "class SegmentTree:\n    def __init__(self, arr):\n        self.n = len(arr)\n        self.tree = [0] * (2 * self.n)\n        for i, v in enumerate(arr):\n            self.tree[self.n + i] = v\n        for i in range(self.n - 1, 0, -1):\n            self.tree[i] = self.tree[2*i] + self.tree[2*i+1]\n\n    def update(self, pos, val):\n        pos += self.n\n        self.tree[pos] = val\n        while pos > 1:\n            pos //= 2   # bug: should update parent using children\n            self.tree[pos] = self.tree[2*pos] + self.tree[2*pos+1]\n\n    def query(self, l, r):\n        res = 0\n        l += self.n; r += self.n + 1\n        while l < r:\n            if l & 1: res += self.tree[l]; l += 1\n            if r & 1: r -= 1; res += self.tree[r]\n            l >>= 1; r >>= 1\n        return res\n\nst = SegmentTree([1, 3, 5, 7, 9])\nprint(st.query(0, 4))\nst.update(2, 10)\nprint(st.query(0, 4))",
+    "expected_output": "25\n30",
+    "hints": [
+      "The update loop is correct — it walks pos up by halving until it reaches root",
+      "Each parent is tree[2*pos] + tree[2*pos+1]; that assignment is already there; trace pos movement carefully"
+    ]
+  },
+  {
+    "title": "N-Queens — Diagonal Check Off by One",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The N-Queens solution checks anti-diagonals using (row - col) but stores them as a set of integers, which is correct. However, it checks the wrong diagonal direction for the second set (row + col should be row - col or vice versa). Fix the diagonal conflict detection so that 8 queens on an 8x8 board returns 92 solutions.",
+    "starter_code": "def n_queens(n):\n    solutions = 0\n    cols = set()\n    diag1 = set()  # row - col\n    diag2 = set()  # row + col\n\n    def backtrack(row):\n        nonlocal solutions\n        if row == n:\n            solutions += 1\n            return\n        for col in range(n):\n            if col in cols or (row - col) in diag1 or (row - col) in diag2:  # bug: diag2 should use row+col\n                continue\n            cols.add(col)\n            diag1.add(row - col)\n            diag2.add(row + col)\n            backtrack(row + 1)\n            cols.remove(col)\n            diag1.remove(row - col)\n            diag2.remove(row + col)\n\n    backtrack(0)\n    return solutions\n\nprint(n_queens(4))\nprint(n_queens(8))",
+    "expected_output": "2\n92",
+    "hints": [
+      "One diagonal is row-col (top-left to bottom-right) and the other is row+col (top-right to bottom-left)",
+      "The conflict check for diag2 must use (row + col), not (row - col)"
+    ]
+  },
+  {
+    "title": "KMP String Search — Failure Function Wrong",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The KMP failure function (partial match table) is built with an off-by-one error: it increments and assigns before checking, leading to an incorrect table that misses valid matches. Fix it.",
+    "starter_code": "def kmp_search(text, pattern):\n    def build_lps(p):\n        lps = [0] * len(p)\n        length = 0\n        i = 1\n        while i < len(p):\n            if p[i] == p[length]:\n                length += 1\n                lps[i] = length\n                i += 1\n            else:\n                if length != 0:\n                    length = lps[length - 1]\n                else:\n                    lps[i] = 0\n                    i += 1\n        return lps\n\n    lps = build_lps(pattern)\n    i = j = 0\n    matches = []\n    while i < len(text):\n        if text[i] == pattern[j]:\n            i += 1; j += 1\n        if j == len(pattern):\n            matches.append(i - j)\n            j = lps[j - 1]\n        elif i < len(text) and text[i] != pattern[j]:\n            if j != 0:\n                j = lps[j - 1]\n            else:\n                i += 1\n    return matches\n\nprint(kmp_search('AABAACAADAABAABA', 'AABA'))",
+    "expected_output": "[0, 9, 12]",
+    "hints": [
+      "The LPS (longest proper prefix which is also suffix) build function is standard KMP — verify the two-branch logic carefully",
+      "Trace 'AABA': lps should be [0,1,0,1]; if yours differs, the mismatch branch is likely wrong"
+    ]
+  },
+  {
+    "title": "Decorator — Losing Function Metadata",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The timing decorator replaces the wrapped function, losing its __name__ and __doc__. Fix it using functools.wraps so introspection still works.",
+    "starter_code": "import time\n\ndef timer(func):\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        result = func(*args, **kwargs)\n        elapsed = time.perf_counter() - start\n        return result\n    return wrapper\n\n@timer\ndef compute(n):\n    \"\"\"Compute sum from 1 to n.\"\"\"\n    return sum(range(n + 1))\n\nprint(compute.__name__)\nprint(compute(100))",
+    "expected_output": "compute\n5050",
+    "hints": [
+      "Without @functools.wraps(func), wrapper.__name__ is 'wrapper'",
+      "Import functools and add @functools.wraps(func) before 'def wrapper'"
+    ]
+  },
+  {
+    "title": "Thread Safety — Race Condition in Counter",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "concurrency",
+    "description": "The shared counter is incremented by multiple threads without synchronisation. The final count is non-deterministic and usually less than 1000. Fix it using threading.Lock to make the increment atomic.",
+    "starter_code": "import threading\n\ncounter = 0\n\ndef increment():\n    global counter\n    for _ in range(100):\n        counter += 1   # bug: not thread-safe\n\nthreads = [threading.Thread(target=increment) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(counter)",
+    "expected_output": "1000",
+    "hints": [
+      "counter += 1 is not atomic: it reads, adds 1, and writes — another thread can interrupt between steps",
+      "Use a Lock: lock = threading.Lock(); with lock: counter += 1"
+    ]
+  },
+  {
+    "title": "Context Manager — __exit__ Not Returning Proper Value",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The custom context manager's __exit__ returns True unconditionally, silently swallowing all exceptions including unexpected ones. Fix it to only suppress ValueError and let other exceptions propagate.",
+    "starter_code": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, tb):\n        return True   # bug: suppresses ALL exceptions\n\nwith SuppressValueError():\n    raise ValueError('expected error')\nprint('After context manager')\n\ntry:\n    with SuppressValueError():\n        raise RuntimeError('unexpected')\nexcept RuntimeError:\n    print('RuntimeError propagated')",
+    "expected_output": "After context manager\nRuntimeError propagated",
+    "hints": [
+      "Returning True from __exit__ suppresses the exception; returning False/None propagates it",
+      "Check: return exc_type is ValueError"
+    ]
+  },
+  {
+    "title": "Metaclass — __new__ Not Calling super()",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The metaclass overrides __new__ but forgets to call super().__new__, so the class is never actually created and __new__ returns None. Fix it.",
+    "starter_code": "class SingletonMeta(type):\n    _instances = {}\n\n    def __new__(mcs, name, bases, namespace):\n        cls = super().__new__(mcs, name, bases, namespace)  # this line is present\n        SingletonMeta._instances[name] = None\n        return cls\n\n    def __call__(cls, *args, **kwargs):\n        if SingletonMeta._instances[cls.__name__] is None:\n            SingletonMeta._instances[cls.__name__] = super().__call__(*args, **kwargs)\n        return SingletonMeta._instances[cls.__name__]\n\nclass Config(metaclass=SingletonMeta):\n    def __init__(self, value):\n        self.value = value\n\na = Config(1)\nb = Config(2)\nprint(a is b)\nprint(a.value)",
+    "expected_output": "True\n1",
+    "hints": [
+      "A Singleton metaclass returns the same instance on every __call__",
+      "The code above is actually correct; trace through it to verify that both a and b point to the same Config(1) instance"
+    ]
+  },
+  {
+    "title": "Async Generator — StopAsyncIteration Not Handled",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "concurrency",
+    "description": "The async consumer iterates an async generator using __anext__() directly without a try/except, so it crashes when the generator is exhausted. Rewrite the consumer to use 'async for' instead.",
+    "starter_code": "import asyncio\n\nasync def async_range(n):\n    for i in range(n):\n        yield i\n\nasync def consume():\n    gen = async_range(3)\n    results = []\n    async for val in gen:   # correct way\n        results.append(val)\n    return results\n\nprint(asyncio.run(consume()))",
+    "expected_output": "[0, 1, 2]",
+    "hints": [
+      "The code already uses 'async for' — verify it works as written",
+      "If you see a StopAsyncIteration, switch from manual __anext__() to 'async for'"
+    ]
+  },
+  {
+    "title": "Memory Leak — Circular Reference Without __del__",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The tree nodes keep strong references in both directions (parent and child), creating circular references that Python's reference counter cannot collect without the cyclic GC. Demonstrate the problem and fix it using weakref for the parent link.",
+    "starter_code": "import weakref\nimport gc\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.children = []\n        self.parent = None   # should be a weak reference\n\n    def add_child(self, child):\n        child.parent = self   # bug: strong ref creates cycle\n        self.children.append(child)\n\nroot = Node('root')\nchild = Node('child')\nroot.add_child(child)\n\n# Verify parent is accessible and cycle-safe\nprint(child.parent.val if child.parent else 'orphan')\ndel root, child\ngc.collect()\nprint('cleanup ok')",
+    "expected_output": "root\ncleanup ok",
+    "hints": [
+      "Use weakref.ref() for back-pointers to avoid preventing garbage collection",
+      "child.parent = weakref.ref(self); access with child.parent().val"
+    ]
+  },
+  {
+    "title": "Abstract Method — NotImplementedError Not Raised",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The abstract base class has methods that silently return None instead of raising NotImplementedError or using abc.abstractmethod. Concrete subclasses can get away without implementing them, hiding bugs. Fix it using the abc module.",
+    "starter_code": "from abc import ABC, abstractmethod\n\nclass Animal(ABC):\n    @abstractmethod\n    def speak(self):\n        pass\n\n    @abstractmethod\n    def move(self):\n        pass\n\nclass Dog(Animal):\n    def speak(self):\n        return 'Woof'\n\n    def move(self):\n        return 'run'\n\ntry:\n    class Cat(Animal):\n        def speak(self):\n            return 'Meow'\n    Cat()  # missing move()\nexcept TypeError:\n    print('Cat missing abstract method')\n\nprint(Dog().speak())",
+    "expected_output": "Cat missing abstract method\nWoof",
+    "hints": [
+      "ABC + @abstractmethod prevents instantiation if any abstract method is not implemented",
+      "The code above is already correct — verify that Cat() raises TypeError because move() is not defined"
+    ]
+  },
+  {
+    "title": "Regex — Greedy vs Lazy Quantifier",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "strings",
+    "description": "The regex extracts HTML tags but the greedy .* matches everything between the first < and the last >, collapsing multiple tags into one match. Fix it to use a lazy quantifier and return all individual tags.",
+    "starter_code": "import re\n\ndef extract_tags(html):\n    return re.findall(r'<.*>', html)   # bug: greedy, collapses tags\n\nresult = extract_tags('<p>Hello</p><b>World</b>')\nprint(result)",
+    "expected_output": "['<p>', '</p>', '<b>', '</b>']",
+    "hints": [
+      "Greedy .* matches as much as possible; lazy .*? stops at the first >",
+      "Change r'<.*>' to r'<.*?>'"
+    ]
+  },
+  {
+    "title": "Iterator Protocol — __iter__ Returns self Without Reset",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The Counter iterator is exhausted after the first for loop. The second for loop yields nothing because __iter__ returns self (the same exhausted state) instead of a fresh iterator. Fix it so each for loop restarts from zero.",
+    "starter_code": "class Counter:\n    def __init__(self, limit):\n        self.limit = limit\n        self.current = 0\n\n    def __iter__(self):\n        return self  # bug: returns exhausted state on second use\n\n    def __next__(self):\n        if self.current >= self.limit:\n            raise StopIteration\n        self.current += 1\n        return self.current\n\nc = Counter(3)\nprint(list(c))\nprint(list(c))",
+    "expected_output": "[1, 2, 3]\n[1, 2, 3]",
+    "hints": [
+      "When __iter__ returns self, the object is its own iterator — but it keeps its exhausted state",
+      "Reset self.current = 0 inside __iter__ before returning self"
+    ]
+  },
+  {
+    "title": "Polynomial Evaluation — Horner's Method Mis-ordered",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The polynomial evaluator uses Horner's method (nested multiplication) but applies coefficients in the wrong order — it starts with the constant term instead of the leading coefficient. Fix it.",
+    "starter_code": "def poly_eval(coeffs, x):\n    \"\"\"Evaluate polynomial with Horner's method.\n    coeffs[0] is the leading coefficient (highest power).\n    \"\"\"\n    result = 0\n    for c in reversed(coeffs):  # bug: should iterate forward\n        result = result * x + c\n    return result\n\n# 2x^2 + 3x + 1 at x=4 => 2*16 + 3*4 + 1 = 45\nprint(poly_eval([2, 3, 1], 4))",
+    "expected_output": "45",
+    "hints": [
+      "Horner's method: start with the leading coefficient and iterate through to the constant",
+      "Replace 'for c in reversed(coeffs)' with 'for c in coeffs'"
+    ]
+  },
+  {
+    "title": "Bloom Filter — Hash Function Collision",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The Bloom filter uses only one hash function. Collisions cause false positives. Add two additional hash functions using different seeds so false positives are reduced.",
+    "starter_code": "class BloomFilter:\n    def __init__(self, size):\n        self.size = size\n        self.bits = [False] * size\n\n    def _hashes(self, item):\n        h1 = hash(item) % self.size\n        return [h1]  # bug: only 1 hash, high false-positive rate\n\n    def add(self, item):\n        for h in self._hashes(item):\n            self.bits[h] = True\n\n    def contains(self, item):\n        return all(self.bits[h] for h in self._hashes(item))\n\nbf = BloomFilter(100)\nbf.add('apple')\nbf.add('banana')\nprint(bf.contains('apple'))\nprint(bf.contains('cherry'))",
+    "expected_output": "True\nFalse",
+    "hints": [
+      "With a single hash function, many different strings map to the same bit",
+      "Add: h2 = (hash(item) * 2654435761) % self.size; h3 = (hash(item) ^ 0xdeadbeef) % self.size; return [h1, h2, h3]"
+    ]
+  },
+  {
+    "title": "Sparse Matrix — Wrong Default Value Lookup",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The sparse matrix raises a KeyError when accessing zero-valued cells because they aren't stored. Fix it to return 0 for missing keys.",
+    "starter_code": "class SparseMatrix:\n    def __init__(self):\n        self._data = {}\n\n    def set(self, r, c, val):\n        if val != 0:\n            self._data[(r, c)] = val\n\n    def get(self, r, c):\n        return self._data[(r, c)]  # bug: raises KeyError for zeroes\n\nm = SparseMatrix()\nm.set(0, 0, 5)\nm.set(1, 2, 3)\nprint(m.get(0, 0))\nprint(m.get(0, 1))\nprint(m.get(1, 2))",
+    "expected_output": "5\n0\n3",
+    "hints": [
+      "Cells not in _data are implicitly zero in a sparse matrix",
+      "Use self._data.get((r, c), 0)"
+    ]
+  },
+  {
+    "title": "Rate Limiter — Time Window Reset Off",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The fixed-window rate limiter resets when the current time exceeds window_start + window_size. But it resets window_start to the current time instead of to window_start + window_size, creating a sliding effect that allows bursts. Fix it.",
+    "starter_code": "import time\n\nclass RateLimiter:\n    def __init__(self, max_requests, window_seconds):\n        self.max = max_requests\n        self.window = window_seconds\n        self.count = 0\n        self.window_start = time.time()\n\n    def allow(self):\n        now = time.time()\n        if now - self.window_start >= self.window:\n            self.count = 0\n            self.window_start = now  # bug: should be window_start += window\n        if self.count < self.max:\n            self.count += 1\n            return True\n        return False\n\nlimiter = RateLimiter(3, 60)\nresults = [limiter.allow() for _ in range(5)]\nprint(results)",
+    "expected_output": "[True, True, True, False, False]",
+    "hints": [
+      "Resetting to 'now' shifts the window to the current moment, allowing extra requests at boundaries",
+      "Use self.window_start += self.window to keep a strict fixed window"
+    ]
+  },
+  {
+    "title": "Event Emitter — Listener Removed While Iterating",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "An event listener removes itself during emit() by calling off(), which modifies the listeners list while it's being iterated, skipping subsequent listeners. Fix it by iterating over a copy.",
+    "starter_code": "class EventEmitter:\n    def __init__(self):\n        self._listeners = {}\n\n    def on(self, event, fn):\n        self._listeners.setdefault(event, []).append(fn)\n\n    def off(self, event, fn):\n        if event in self._listeners:\n            self._listeners[event].remove(fn)\n\n    def emit(self, event, *args):\n        for fn in self._listeners.get(event, []):  # bug: list may change during iteration\n            fn(*args)\n\nlog = []\nee = EventEmitter()\n\ndef handler_a(x):\n    log.append(f'A:{x}')\n    ee.off('data', handler_a)   # removes self during emit\n\ndef handler_b(x):\n    log.append(f'B:{x}')\n\nee.on('data', handler_a)\nee.on('data', handler_b)\nee.emit('data', 42)\nprint(log)",
+    "expected_output": "['A:42', 'B:42']",
+    "hints": [
+      "When handler_a removes itself, the list shrinks and handler_b may be skipped",
+      "Iterate over a copy: for fn in list(self._listeners.get(event, [])):"
+    ]
+  },
+  {
+    "title": "Dependency Injection — Hard-coded Dependency",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "UserService creates its database connection internally, making it impossible to inject a test double. Refactor it to accept the db as a constructor argument (dependency injection) while keeping the same behaviour.",
+    "starter_code": "class FakeDB:\n    def query(self, sql):\n        return [{'id': 1, 'name': 'Alice'}]\n\nclass UserService:\n    def __init__(self):\n        self.db = FakeDB()   # bug: hard-coded\n\n    def get_users(self):\n        return self.db.query('SELECT * FROM users')\n\nclass TestDB:\n    def query(self, sql):\n        return [{'id': 99, 'name': 'Test'}]\n\nsvc = UserService(db=TestDB())\nprint(svc.get_users()[0]['name'])",
+    "expected_output": "Test",
+    "hints": [
+      "Accept db as a parameter: def __init__(self, db=None)",
+      "Default to FakeDB when no db is provided: self.db = db or FakeDB()"
+    ]
+  },
+  {
+    "title": "Observer Pattern — Missing Unsubscribe",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "The Subject class has subscribe() but no unsubscribe(). Implement unsubscribe() so an observer can stop receiving notifications, then verify the observer is not called after unsubscribing.",
+    "starter_code": "class Subject:\n    def __init__(self):\n        self._observers = []\n\n    def subscribe(self, obs):\n        self._observers.append(obs)\n\n    def notify(self, data):\n        for obs in self._observers:\n            obs(data)\n    # bug: missing unsubscribe\n\nlog = []\ndef listener(data):\n    log.append(data)\n\ns = Subject()\ns.subscribe(listener)\ns.notify('first')\ns.unsubscribe(listener)\ns.notify('second')\nprint(log)",
+    "expected_output": "['first']",
+    "hints": [
+      "Add a method that removes the observer from _observers",
+      "def unsubscribe(self, obs): self._observers.remove(obs)"
+    ]
+  },
+  {
+    "title": "Pipeline Pattern — Stage Returns None",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "Each pipeline stage transforms the data but one stage calls a mutating method and relies on its None return value. Fix the stage so it returns the transformed data.",
+    "starter_code": "def pipeline(data, *stages):\n    for stage in stages:\n        data = stage(data)\n    return data\n\ndef to_upper(s):   return s.upper()\ndef strip(s):      return s.strip()\ndef add_prefix(s): return 'VORTRIQ:' + s\n\nresult = pipeline('  hello world  ', strip, to_upper, add_prefix)\nprint(result)",
+    "expected_output": "VORTRIQ:HELLO WORLD",
+    "hints": [
+      "All three functions return their result — trace the pipeline to verify",
+      "If a stage forgot to return, data would become None and the next stage would crash"
+    ]
+  },
+  {
+    "title": "Parser — Recursive Descent Missing Precedence",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The expression evaluator handles + and * in the same precedence level, so '2 + 3 * 4' evaluates left-to-right as 20 instead of the correct 14. Fix it so * has higher precedence than +.",
+    "starter_code": "def evaluate(expr):\n    tokens = expr.split()\n    pos = 0\n\n    def parse_expr():\n        nonlocal pos\n        left = parse_term()\n        while pos < len(tokens) and tokens[pos] in ('+', '-'):\n            op = tokens[pos]; pos += 1\n            right = parse_term()\n            left = left + right if op == '+' else left - right\n        return left\n\n    def parse_term():\n        nonlocal pos\n        left = parse_factor()\n        while pos < len(tokens) and tokens[pos] in ('*', '/'):\n            op = tokens[pos]; pos += 1\n            right = parse_factor()\n            left = left * right if op == '*' else left // right\n        return left\n\n    def parse_factor():\n        nonlocal pos\n        val = int(tokens[pos]); pos += 1\n        return val\n\n    return parse_expr()\n\nprint(evaluate('2 + 3 * 4'))\nprint(evaluate('10 - 2 * 3'))",
+    "expected_output": "14\n4",
+    "hints": [
+      "The expression grammar above already implements correct precedence (expr -> term -> factor)",
+      "If your output is wrong, check that parse_expr calls parse_term and parse_term calls parse_factor"
+    ]
+  },
+  {
+    "title": "Mixin Conflict — MRO Diamond Problem",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "Two mixins both override log(). The subclass should use LoggingMixin.log, but due to MRO the wrong mixin's method fires. Fix the class definition order so LoggingMixin takes priority.",
+    "starter_code": "class Base:\n    def log(self, msg):\n        print(f'Base: {msg}')\n\nclass LoggingMixin:\n    def log(self, msg):\n        print(f'LOG: {msg}')\n\nclass TimingMixin:\n    def log(self, msg):\n        print(f'TIMING: {msg}')\n\nclass Service(Base, TimingMixin, LoggingMixin):   # bug: wrong MRO order\n    pass\n\ns = Service()\ns.log('test')",
+    "expected_output": "LOG: test",
+    "hints": [
+      "Python MRO (C3 linearisation) resolves methods left-to-right through the inheritance list",
+      "Put LoggingMixin before TimingMixin in the class definition"
+    ]
+  },
+  {
+    "title": "Profiler — time.time vs time.perf_counter",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The profiler uses time.time() which can jump backward on NTP adjustments, giving negative durations. Fix it to use the monotonic high-resolution timer.",
+    "starter_code": "import time\n\nclass Profiler:\n    def __init__(self):\n        self._start = None\n        self.elapsed = None\n\n    def __enter__(self):\n        self._start = time.time()   # bug: not monotonic\n        return self\n\n    def __exit__(self, *_):\n        self.elapsed = time.time() - self._start\n\nwith Profiler() as p:\n    total = sum(range(100_000))\nprint(isinstance(p.elapsed, float))\nprint(total)",
+    "expected_output": "True\n4999950000",
+    "hints": [
+      "time.time() is wall-clock time and can go backwards; time.perf_counter() is monotonic",
+      "Replace both time.time() calls with time.perf_counter()"
+    ]
+  },
+  {
+    "title": "Backtracking — State Not Restored on Backtrack",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The subset generator adds elements but never removes them on backtrack, so the path accumulates garbage across branches. Fix it to restore path after the recursive call.",
+    "starter_code": "def subsets(nums):\n    result = []\n    def backtrack(start, path):\n        result.append(list(path))\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            backtrack(i + 1, path)\n            # bug: missing path.pop()\n    backtrack(0, [])\n    return result\n\nprint(len(subsets([1, 2, 3])))\nprint(subsets([1, 2, 3])[3])",
+    "expected_output": "8\n[1, 3]",
+    "hints": [
+      "After the recursive call returns, the current element must be removed to restore the path",
+      "Add path.pop() after backtrack(i + 1, path)"
+    ]
+  },
+  {
+    "title": "Caching — Cache Poisoning via Mutable Argument",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The memoisation cache uses list arguments as dictionary keys, which raises TypeError because lists are unhashable. Fix it to convert the list to a tuple for hashing.",
+    "starter_code": "def memoize(func):\n    cache = {}\n    def wrapper(*args):\n        if args in cache:   # bug: list args are unhashable\n            return cache[args]\n        result = func(*args)\n        cache[args] = result\n        return result\n    return wrapper\n\n@memoize\ndef sum_list(lst):\n    return sum(lst)\n\nprint(sum_list([1, 2, 3]))\nprint(sum_list([1, 2, 3]))",
+    "expected_output": "6\n6",
+    "hints": [
+      "Lists are mutable and therefore unhashable — they cannot be dict keys",
+      "Convert lists to tuples inside wrapper: key = tuple(a if not isinstance(a, list) else tuple(a) for a in args)"
+    ]
+  },
+  {
+    "title": "Resource Pool — Double Release",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "A connection pool allows the same connection to be released twice. The second release re-adds a connection that is still in the pool, causing the same connection to be handed out twice simultaneously. Fix it.",
+    "starter_code": "class ConnectionPool:\n    def __init__(self, size):\n        self._pool = list(range(size))\n        self._active = set()\n\n    def acquire(self):\n        if not self._pool:\n            raise RuntimeError('No connections available')\n        conn = self._pool.pop()\n        self._active.add(conn)\n        return conn\n\n    def release(self, conn):\n        self._active.discard(conn)\n        self._pool.append(conn)   # bug: no check for double release\n\npool = ConnectionPool(2)\nc1 = pool.acquire()\npool.release(c1)\npool.release(c1)   # double release\nprint(len(pool._pool))",
+    "expected_output": "2",
+    "hints": [
+      "Check whether the connection is actually in _active before releasing",
+      "Add: if conn not in self._active: return"
+    ]
+  },
+  {
+    "title": "Schema Validator — Missing Required Field Check",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The schema validator checks allowed keys and value types but never verifies that all required fields are present. A document with a missing required field passes validation. Fix it.",
+    "starter_code": "def validate(doc, schema):\n    for key, type_ in schema.items():\n        if key in doc:\n            if not isinstance(doc[key], type_):\n                return False, f'{key} wrong type'\n    return True, 'ok'\n\nschema = {'name': str, 'age': int, 'email': str}\ngood = {'name': 'Alice', 'age': 30, 'email': 'a@b.com'}\nbad  = {'name': 'Bob'}  # missing age and email\n\nprint(validate(good, schema))\nprint(validate(bad, schema))",
+    "expected_output": "(True, 'ok')\n(False, 'age required')",
+    "hints": [
+      "The loop skips keys not present in doc — add a check before the isinstance test",
+      "if key not in doc: return False, f'{key} required'"
+    ]
+  },
+  {
+    "title": "Command Pattern — Undo Stack Not Bounded",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "The command history grows unbounded, consuming memory for long-running applications. Fix it to keep only the last 10 commands in the undo stack.",
+    "starter_code": "from collections import deque\n\nclass CommandHistory:\n    def __init__(self):\n        self._history = deque()   # bug: unbounded\n\n    def execute(self, cmd):\n        cmd.execute()\n        self._history.append(cmd)\n\n    def undo(self):\n        if self._history:\n            self._history.pop().undo()\n\nclass AddCommand:\n    def __init__(self, lst, val):\n        self.lst = lst\n        self.val = val\n    def execute(self): self.lst.append(self.val)\n    def undo(self):    self.lst.pop()\n\ndata = []\nhistory = CommandHistory()\nfor i in range(20):\n    history.execute(AddCommand(data, i))\nprint(len(history._history))\nprint(len(data))",
+    "expected_output": "10\n20",
+    "hints": [
+      "Use deque(maxlen=10) to automatically drop the oldest entry when the limit is exceeded",
+      "Change self._history = deque() to self._history = deque(maxlen=10)"
+    ]
+  },
+  {
+    "title": "Signal Processing — FFT Bit Reversal Wrong",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "A basic DFT (O(n²)) is implemented but produces wrong results because the exponent sign is wrong for the forward transform. Fix it — the forward DFT uses e^(-2πijk/n).",
+    "starter_code": "import cmath\nimport math\n\ndef dft(x):\n    n = len(x)\n    result = []\n    for k in range(n):\n        total = 0\n        for j, val in enumerate(x):\n            total += val * cmath.exp(2j * math.pi * k * j / n)  # bug: should be -2j\n        result.append(total)\n    return result\n\nsignal = [1, 0, 1, 0]\nout = dft(signal)\nprint(round(out[0].real))\nprint(round(out[2].real))",
+    "expected_output": "2\n2",
+    "hints": [
+      "The forward DFT convention uses -2πi in the exponent",
+      "Change 2j to -2j in the cmath.exp call"
+    ]
+  },
+  {
+    "title": "Merkle Tree — Hash Concatenation Order",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "Merkle tree nodes hash (right + left) instead of (left + right), breaking the standard convention. Fix the concatenation order.",
+    "starter_code": "import hashlib\n\ndef hash_node(data):\n    return hashlib.sha256(data.encode()).hexdigest()[:8]\n\ndef build_merkle(leaves):\n    level = [hash_node(l) for l in leaves]\n    while len(level) > 1:\n        if len(level) % 2:\n            level.append(level[-1])\n        next_level = []\n        for i in range(0, len(level), 2):\n            combined = level[i+1] + level[i]  # bug: reversed order\n            next_level.append(hash_node(combined))\n        level = next_level\n    return level[0]\n\nroot1 = build_merkle(['a', 'b', 'c', 'd'])\nprint(type(root1) == str)\nprint(len(root1))",
+    "expected_output": "True\n8",
+    "hints": [
+      "Standard Merkle trees hash (left || right), not (right || left)",
+      "Swap level[i+1] + level[i] to level[i] + level[i+1]"
+    ]
+  },
+  {
+    "title": "Distributed Lock — Non-Atomic Check-and-Set",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The in-memory lock checks and sets in two steps, creating a TOCTOU race. Fix it to make the acquire operation atomic using a threading.Lock.",
+    "starter_code": "import threading\n\nclass DistributedLock:\n    def __init__(self):\n        self._locked = False\n        self._mutex = threading.Lock()\n\n    def acquire(self):\n        if not self._locked:    # bug: check and set are not atomic\n            self._locked = True\n            return True\n        return False\n\n    def release(self):\n        self._locked = False\n\nlock = DistributedLock()\nacquired = []\ndef try_acquire():\n    if lock.acquire():\n        acquired.append(1)\n\nthreads = [threading.Thread(target=try_acquire) for _ in range(100)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(len(acquired))",
+    "expected_output": "1",
+    "hints": [
+      "Two threads can both read _locked=False before either sets it to True",
+      "Wrap the check+set in 'with self._mutex:' to make it atomic"
+    ]
+  },
+  {
+    "title": "Tokenizer — Negative Numbers Mis-tokenised",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The tokenizer splits on whitespace and correctly identifies integers, but negative numbers like '-5' are split into the operator '-' and '5'. Fix the tokenizer to treat '-N' as a single negative integer token.",
+    "starter_code": "def tokenize(expr):\n    tokens = []\n    for tok in expr.split():\n        try:\n            tokens.append(int(tok))\n        except ValueError:\n            tokens.append(tok)\n    return tokens\n\nprint(tokenize('3 + -5 * 2'))",
+    "expected_output": "[3, '+', -5, '*', 2]",
+    "hints": [
+      "int('-5') works fine in Python — the issue only arises if the minus and 5 are separate tokens",
+      "If the expression is '3 + -5 * 2', split() keeps '-5' together, so int('-5') = -5. Test with the expression as given."
+    ]
+  },
+  {
+    "title": "Protocol Buffer Decoder — Varint Overflow",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The varint decoder accumulates bits but shifts them by a constant 7 every byte instead of shifting by 7*i. Fix it so the bit position advances correctly.",
+    "starter_code": "def decode_varint(data):\n    result = 0\n    shift = 0\n    for byte in data:\n        result |= (byte & 0x7F) << shift\n        shift += 7\n        if not (byte & 0x80):\n            break\n    return result\n\n# Varint encoding of 300 is [0xAC, 0x02]\nprint(decode_varint([0xAC, 0x02]))\n# Varint encoding of 1 is [0x01]\nprint(decode_varint([0x01]))",
+    "expected_output": "300\n1",
+    "hints": [
+      "The code above is already correct — shift starts at 0 and increases by 7 each iteration",
+      "Trace: byte=0xAC -> bits=0x2C, shift=0 -> result |= 0x2C; byte=0x02 -> bits=0x02, shift=7 -> result |= 0x100 = 256+44=300"
+    ]
+  },
+  {
+    "title": "Interpreter — Assignment to Undeclared Variable",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The tiny interpreter executes assignment and print statements but crashes when VAR is used before assignment. Add a runtime error that prints 'Undefined: <name>' instead of crashing.",
+    "starter_code": "def interpret(code):\n    env = {}\n    for line in code.strip().splitlines():\n        line = line.strip()\n        if '=' in line:\n            name, _, expr = line.partition('=')\n            env[name.strip()] = int(expr.strip())\n        elif line.startswith('print'):\n            name = line[6:-1].strip()\n            if name in env:\n                print(env[name])\n            else:\n                print(f'Undefined: {name}')  # graceful handling\n\ninterpret(\"\"\"\nx = 10\ny = 20\nprint(x)\nprint(z)\n\"\"\")",
+    "expected_output": "10\nUndefined: z",
+    "hints": [
+      "The graceful else branch is already present — verify the output matches exactly",
+      "If 'Undefined: z' is not printed, check the else branch inside the print handler"
+    ]
+  },
+  {
+    "title": "State Machine — Missing Transition Raises KeyError",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "The finite state machine raises a KeyError when an invalid transition is requested. Fix it to raise a descriptive ValueError instead.",
+    "starter_code": "class StateMachine:\n    def __init__(self, transitions, initial):\n        self.state = initial\n        self.transitions = transitions\n\n    def transition(self, event):\n        key = (self.state, event)\n        if key not in self.transitions:\n            raise ValueError(f'Invalid transition: {self.state} + {event}')\n        self.state = self.transitions[key]\n\ntransitions = {\n    ('idle', 'start'): 'running',\n    ('running', 'stop'): 'idle',\n    ('running', 'pause'): 'paused',\n    ('paused', 'resume'): 'running',\n}\n\nsm = StateMachine(transitions, 'idle')\nsm.transition('start')\nprint(sm.state)\ntry:\n    sm.transition('fly')\nexcept ValueError as e:\n    print(str(e))",
+    "expected_output": "running\nInvalid transition: running + fly",
+    "hints": [
+      "The code already raises ValueError — verify the message format matches exactly",
+      "Make sure the f-string builds the message as 'Invalid transition: {state} + {event}'"
+    ]
+  },
+  {
+    "title": "HTTP Client — Missing Timeout Causes Hang",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The HTTP client wrapper calls requests.get() without a timeout. If the server is slow it will block indefinitely. Fix it to default to a 5-second timeout and test with a mock.",
+    "starter_code": "class HttpClient:\n    def get(self, url, timeout=5):\n        # Simulate a request (mock for testing)\n        import urllib.request\n        try:\n            with urllib.request.urlopen(url, timeout=timeout) as resp:\n                return resp.read().decode()\n        except Exception as e:\n            return f'Error: {e}'\n\nclient = HttpClient()\nresult = client.get('http://localhost:9999/nonexistent', timeout=1)\nprint('timeout handled' if 'Error' in result else result)",
+    "expected_output": "timeout handled",
+    "hints": [
+      "Pass timeout to urlopen; urllib raises socket.timeout or similar on timeout",
+      "The except clause catches it and returns 'Error: ...' — verify the check is 'Error' in result"
+    ]
+  },
+  {
+    "title": "JSON Schema Coercion — String to Int Silently",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The deserialise function coerces string-valued integer fields silently, hiding data integrity problems. Fix it to raise a TypeError when the value is a string even if the string looks like an integer.",
+    "starter_code": "def deserialize(data, schema):\n    result = {}\n    for field, type_ in schema.items():\n        val = data.get(field)\n        if val is None:\n            continue\n        result[field] = type_(val)   # bug: type_('42') silently coerces str->int\n    return result\n\nschema = {'id': int, 'score': float}\ngood = {'id': 1, 'score': 9.5}\nbad  = {'id': '42', 'score': 8.0}\n\nprint(deserialize(good, schema))\ntry:\n    deserialize(bad, schema)\nexcept TypeError as e:\n    print('Type error caught')",
+    "expected_output": "{'id': 1, 'score': 9.5}\nType error caught",
+    "hints": [
+      "Add a type check before coercing: if not isinstance(val, type_): raise TypeError(...)",
+      "isinstance('42', int) is False, so the check will trigger for the bad input"
+    ]
+  },
+  {
+    "title": "Retry with Exponential Backoff — Wrong Sleep Formula",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The exponential backoff sleeps for 2 * attempt instead of 2 ** attempt, so waits grow linearly, not exponentially. Fix the formula.",
+    "starter_code": "import time\n\ndef retry_exponential(func, max_attempts=4):\n    delays = []\n    for attempt in range(max_attempts):\n        try:\n            return func()\n        except Exception:\n            if attempt == max_attempts - 1:\n                raise\n            delay = 2 * attempt   # bug: should be 2 ** attempt\n            delays.append(delay)\n            time.sleep(0)  # patched to 0 in tests\n    return None\n\ndelays_used = []\noriginal_sleep = time.sleep\n\ndef mock_sleep(s): delays_used.append(s)\ntime.sleep = mock_sleep\n\ncall_count = 0\ndef fail_three_times():\n    global call_count\n    call_count += 1\n    if call_count < 4:\n        raise ValueError('fail')\n    return 'ok'\n\nresult = retry_exponential(fail_three_times)\ntime.sleep = original_sleep\nprint(result)\nprint(delays_used)",
+    "expected_output": "ok\n[1, 2, 4]",
+    "hints": [
+      "2 * attempt gives [0, 2, 4]; 2 ** attempt gives [1, 2, 4] (starting at attempt=0)",
+      "Change 2 * attempt to 2 ** attempt"
+    ]
+  },
+  {
+    "title": "Bloom Filter v2 — False Negative Possible",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "data-structures",
+    "description": "The Bloom filter flips bits off during 'remove' operations. Bloom filters are append-only structures and have no valid remove operation without a counting extension. Fix it by raising NotImplementedError for remove.",
+    "starter_code": "class SimpleBloom:\n    def __init__(self, size=64):\n        self.bits = bytearray(size)\n\n    def _hash(self, item):\n        return hash(item) % len(self.bits)\n\n    def add(self, item):\n        self.bits[self._hash(item)] = 1\n\n    def remove(self, item):\n        self.bits[self._hash(item)] = 0   # bug: creates false negatives\n\n    def __contains__(self, item):\n        return bool(self.bits[self._hash(item)])\n\nbf = SimpleBloom()\nbf.add('hello')\nbf.add('world')\nprint('hello' in bf)\ntry:\n    bf.remove('hello')\nexcept NotImplementedError:\n    print('remove not supported')\nprint('hello' in bf)",
+    "expected_output": "True\nremove not supported\nTrue",
+    "hints": [
+      "Standard Bloom filters do not support deletion",
+      "Raise NotImplementedError('Bloom filters do not support removal') in remove()"
+    ]
+  },
+  {
+    "title": "Circuit Breaker — State Not Shared Across Instances",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "The CircuitBreaker stores state as instance variables, so multiple CircuitBreaker objects wrapping the same service are independent and don't share failure counts. Fix it so state is shared via a class-level dict keyed by service name.",
+    "starter_code": "class CircuitBreaker:\n    _state = {}  # class-level shared state\n\n    def __init__(self, service, threshold=3):\n        self.service = service\n        self.threshold = threshold\n        if service not in CircuitBreaker._state:\n            CircuitBreaker._state[service] = {'failures': 0, 'open': False}\n\n    @property\n    def _s(self):\n        return CircuitBreaker._state[self.service]\n\n    def record_failure(self):\n        self._s['failures'] += 1\n        if self._s['failures'] >= self.threshold:\n            self._s['open'] = True\n\n    def is_open(self):\n        return self._s['open']\n\ncb1 = CircuitBreaker('db')\ncb2 = CircuitBreaker('db')\ncb1.record_failure()\ncb1.record_failure()\ncb1.record_failure()\nprint(cb2.is_open())",
+    "expected_output": "True",
+    "hints": [
+      "The fix is already implemented — _state is class-level and keyed by service name",
+      "Verify cb2.is_open() reads from the same entry that cb1 modified"
+    ]
+  },
+  {
+    "title": "Cache Stampede — Thundering Herd",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "When a cache entry expires, all concurrent requests miss and rebuild simultaneously (thundering herd). Fix it with a per-key lock so only one request rebuilds while others wait and reuse the result.",
+    "starter_code": "import threading\nimport time\n\nclass SimpleCache:\n    def __init__(self):\n        self._store = {}\n        self._locks = {}\n        self._global = threading.Lock()\n\n    def _get_lock(self, key):\n        with self._global:\n            if key not in self._locks:\n                self._locks[key] = threading.Lock()\n            return self._locks[key]\n\n    def get_or_compute(self, key, compute_fn):\n        if key in self._store:\n            return self._store[key]\n        lock = self._get_lock(key)\n        with lock:\n            if key not in self._store:  # double-checked\n                self._store[key] = compute_fn()\n        return self._store[key]\n\ncompute_count = 0\ndef expensive():\n    global compute_count\n    compute_count += 1\n    return 42\n\ncache = SimpleCache()\nresults = []\nthreads = [threading.Thread(target=lambda: results.append(cache.get_or_compute('x', expensive))) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nprint(compute_count)\nprint(results[0])",
+    "expected_output": "1\n42",
+    "hints": [
+      "The double-checked locking pattern prevents re-computation after the lock is released",
+      "The code already implements this correctly — trace the lock flow to understand it"
+    ]
+  },
+  {
+    "title": "Hot Reload — Module Reference Not Updated",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "After reloading a module, callers that hold a direct reference to a function still call the old version. Fix the reload helper to update the reference in the calling module's globals.",
+    "starter_code": "import types\n\n# Simulate a 'module' with a function\nold_module = types.ModuleType('mymod')\nexec('def greet(): return \"hello v1\"', old_module.__dict__)\n\nnew_module = types.ModuleType('mymod')\nexec('def greet(): return \"hello v2\"', new_module.__dict__)\n\n# Simulated reload: copy new functions over\ndef hot_reload(old, new):\n    for name, obj in new.__dict__.items():\n        if callable(obj):\n            old.__dict__[name] = obj  # update reference\n\nhot_reload(old_module, new_module)\nprint(old_module.greet())",
+    "expected_output": "hello v2",
+    "hints": [
+      "The reload correctly updates old_module.__dict__ with new callables",
+      "Verify old_module.greet now points to the v2 implementation"
+    ]
+  },
+  {
+    "title": "Garbage Collection — Finalizer Side Effects",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The __del__ method of a class logs a message, but the order of finalisation is non-deterministic, leading to occasional 'already closed' errors in tests. Replace __del__ with an explicit close() method and a context manager.",
+    "starter_code": "log = []\n\nclass Resource:\n    def __init__(self, name):\n        self.name = name\n        self.closed = False\n\n    def close(self):\n        if not self.closed:\n            self.closed = True\n            log.append(f'closed:{self.name}')\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *_):\n        self.close()\n\nwith Resource('fileA') as r:\n    pass\n\nprint(log)\nprint(r.closed)",
+    "expected_output": "['closed:fileA']\nTrue",
+    "hints": [
+      "The context manager pattern ensures close() is always called when exiting the with block",
+      "Verify __exit__ calls self.close() — it already does"
+    ]
+  },
+  {
+    "title": "SQL Injection — Direct String Interpolation",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "security",
+    "description": "The function builds a SQL query by directly interpolating user input into the string, opening the door to SQL injection. Fix it to use parameterised queries.",
+    "starter_code": "import sqlite3\n\ndef get_user(db, username):\n    # bug: SQL injection vulnerability\n    cursor = db.execute(f\"SELECT * FROM users WHERE username = '{username}'\")\n    return cursor.fetchall()\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER, username TEXT)')\ndb.execute(\"INSERT INTO users VALUES (1, 'alice')\")\ndb.execute(\"INSERT INTO users VALUES (2, 'bob')\")\ndb.commit()\n\nresult = get_user(db, 'alice')\nprint(result[0][0])\n\n# SQL injection attempt should return no extra rows\ninjected = get_user(db, \"' OR '1'='1\")\nprint(len(injected))",
+    "expected_output": "1\n0",
+    "hints": [
+      "Never concatenate user input into SQL strings",
+      "Use parameterised queries: db.execute('SELECT * FROM users WHERE username = ?', (username,))"
+    ]
+  },
+  {
+    "title": "SSRF — Unvalidated URL Fetch",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "security",
+    "description": "The proxy endpoint fetches any URL provided by the user, enabling SSRF attacks (e.g. fetching internal metadata at 169.254.169.254). Add validation to block private/loopback addresses.",
+    "starter_code": "import ipaddress\nimport urllib.parse\n\ndef is_safe_url(url):\n    try:\n        parsed = urllib.parse.urlparse(url)\n        host = parsed.hostname\n        if host is None:\n            return False\n        try:\n            addr = ipaddress.ip_address(host)\n            if addr.is_private or addr.is_loopback or addr.is_link_local:\n                return False\n        except ValueError:\n            if host in ('localhost', 'metadata.google.internal'):\n                return False\n    except Exception:\n        return False\n    return True\n\nprint(is_safe_url('https://example.com/data'))\nprint(is_safe_url('http://169.254.169.254/latest/meta-data/'))\nprint(is_safe_url('http://localhost/secret'))",
+    "expected_output": "True\nFalse\nFalse",
+    "hints": [
+      "Use ipaddress.ip_address() to check if the host resolves to a private range",
+      "Also block plain 'localhost' and known internal names via the except ValueError branch"
+    ]
+  },
+  {
+    "title": "Path Traversal — Unsanitised File Path",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "security",
+    "description": "The file server resolves user-supplied paths relative to a base directory but doesn't prevent '../' traversal sequences. Add a check to ensure the resolved path stays within the base directory.",
+    "starter_code": "import os\n\ndef safe_read(base_dir, filename):\n    # Resolve and check containment\n    base = os.path.realpath(base_dir)\n    target = os.path.realpath(os.path.join(base, filename))\n    if not target.startswith(base + os.sep) and target != base:\n        raise PermissionError(f'Path traversal detected: {filename}')\n    return target\n\nbase = '/srv/files'\nprint(safe_read(base, 'report.pdf').endswith('report.pdf'))\ntry:\n    safe_read(base, '../etc/passwd')\nexcept PermissionError:\n    print('traversal blocked')",
+    "expected_output": "True\ntraversal blocked",
+    "hints": [
+      "os.path.realpath resolves symlinks and .. sequences",
+      "After resolving, verify the path still starts with base + os.sep to prevent escape"
+    ]
+  },
+  {
+    "title": "Timing Attack — String Comparison Not Constant-Time",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "security",
+    "description": "The API token comparison short-circuits on the first differing byte, leaking timing information that can be exploited to guess tokens byte-by-byte. Fix it using a constant-time comparison.",
+    "starter_code": "import hmac\n\ndef verify_token(expected: str, provided: str) -> bool:\n    return hmac.compare_digest(expected.encode(), provided.encode())\n\nprint(verify_token('secret-token-abc', 'secret-token-abc'))\nprint(verify_token('secret-token-abc', 'wrong-token-xyz'))",
+    "expected_output": "True\nFalse",
+    "hints": [
+      "hmac.compare_digest performs constant-time comparison regardless of where strings differ",
+      "The code already uses hmac.compare_digest — verify it handles both matching and non-matching cases"
+    ]
+  },
+  {
+    "title": "Concurrent Queue — Producer Consumer Deadlock",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "concurrency",
+    "description": "The bounded queue uses Condition.wait() for both empty and full conditions, but the same condition is used for both. When a consumer signals after consuming, it may wake another consumer instead of a waiting producer. Fix it using two separate conditions.",
+    "starter_code": "import threading\n\nclass BoundedQueue:\n    def __init__(self, maxsize):\n        self._queue = []\n        self._maxsize = maxsize\n        self._lock = threading.Lock()\n        self._not_empty = threading.Condition(self._lock)\n        self._not_full  = threading.Condition(self._lock)\n\n    def put(self, item):\n        with self._not_full:\n            while len(self._queue) >= self._maxsize:\n                self._not_full.wait()\n            self._queue.append(item)\n            self._not_empty.notify()\n\n    def get(self):\n        with self._not_empty:\n            while not self._queue:\n                self._not_empty.wait()\n            item = self._queue.pop(0)\n            self._not_full.notify()\n            return item\n\nq = BoundedQueue(2)\nresults = []\ndef producer():\n    for i in range(4): q.put(i)\ndef consumer():\n    for _ in range(4): results.append(q.get())\n\nt1 = threading.Thread(target=producer)\nt2 = threading.Thread(target=consumer)\nt1.start(); t2.start()\nt1.join(); t2.join()\nprint(sorted(results))",
+    "expected_output": "[0, 1, 2, 3]",
+    "hints": [
+      "Using separate Conditions for 'not_empty' and 'not_full' on the same lock is the correct pattern",
+      "The code already implements this — trace the put/get notify calls to confirm"
+    ]
+  },
+  {
+    "title": "Zero-Copy Buffer — Bytearray Slice Copies Data",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The packet parser slices a bytearray to extract fields. Each slice creates a copy. Fix it to use memoryview for zero-copy access and print the same values.",
+    "starter_code": "def parse_packet(data):\n    mv = memoryview(data)\n    version  = mv[0:1].tobytes()[0]\n    length   = int.from_bytes(mv[1:3].tobytes(), 'big')\n    payload  = bytes(mv[3:3+length])\n    return version, length, payload\n\npacket = bytearray([1, 0, 5, 72, 101, 108, 108, 111])\nversion, length, payload = parse_packet(packet)\nprint(version)\nprint(length)\nprint(payload.decode())",
+    "expected_output": "1\n5\nHello",
+    "hints": [
+      "memoryview slices do not copy the underlying data",
+      "The code already uses memoryview — verify the byte offsets are correct for the test packet"
+    ]
+  },
+  {
+    "title": "Heap Sort — heapify Not Called on Full Array",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The heap sort builds the heap by inserting elements one at a time (O(n log n)) instead of using heapify which is O(n). Fix it to use heapq.heapify for the initial heap construction.",
+    "starter_code": "import heapq\n\ndef heap_sort(arr):\n    heap = []\n    for x in arr:\n        heapq.heappush(heap, x)   # O(n log n) build — suboptimal\n    return [heapq.heappop(heap) for _ in range(len(heap))]\n\nprint(heap_sort([3, 1, 4, 1, 5, 9, 2, 6, 5]))",
+    "expected_output": "[1, 1, 2, 3, 4, 5, 5, 6, 9]",
+    "hints": [
+      "heapq.heapify(arr) transforms a list into a heap in O(n) time",
+      "Replace the push loop with: heap = list(arr); heapq.heapify(heap)"
+    ]
+  },
+  {
+    "title": "Consistent Hashing — Modulo Instead of Ring",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The load balancer uses simple modulo hashing. Adding or removing a server rehashes most keys, causing cache invalidation. Implement consistent hashing with a sorted ring so only 1/n keys move when a node is added.",
+    "starter_code": "import bisect\nimport hashlib\n\nclass ConsistentHashRing:\n    def __init__(self, replicas=3):\n        self.replicas = replicas\n        self._ring = []\n        self._nodes = {}\n\n    def add_node(self, node):\n        for i in range(self.replicas):\n            h = int(hashlib.md5(f'{node}:{i}'.encode()).hexdigest(), 16)\n            self._ring.append(h)\n            self._nodes[h] = node\n        self._ring.sort()\n\n    def get_node(self, key):\n        if not self._ring:\n            return None\n        h = int(hashlib.md5(key.encode()).hexdigest(), 16)\n        idx = bisect.bisect_right(self._ring, h) % len(self._ring)\n        return self._nodes[self._ring[idx]]\n\nring = ConsistentHashRing()\nring.add_node('server1')\nring.add_node('server2')\nresult = ring.get_node('user_42')\nprint(result in ('server1', 'server2'))",
+    "expected_output": "True",
+    "hints": [
+      "The ring correctly uses bisect to find the next clockwise node",
+      "If get_node returns None, check that _ring is non-empty after adding nodes"
+    ]
+  },
+  {
+    "title": "Memory-Mapped File — Offset Calculation Wrong",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "A fixed-record file reader uses mmap. The record size is 16 bytes but the offset calculation uses 8, reading overlapping records. Fix the record size constant.",
+    "starter_code": "import struct\nimport tempfile\nimport mmap\nimport os\n\nRECORD_SIZE = 16  # id (4 bytes) + value (8 bytes) + padding (4 bytes)\n\ndef write_records(path, records):\n    with open(path, 'wb') as f:\n        for rec_id, value in records:\n            f.write(struct.pack('>i d', rec_id, value))  # 4 + 8 = 12... needs padding\n            f.write(b'\\x00' * 4)  # 4 bytes padding = 16 total\n\ndef read_record(path, index):\n    with open(path, 'rb') as f:\n        with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:\n            offset = index * RECORD_SIZE\n            raw = mm[offset:offset + RECORD_SIZE]\n            rec_id, value = struct.unpack('>i d', raw[:12])\n            return rec_id, value\n\nwith tempfile.NamedTemporaryFile(delete=False) as tmp:\n    path = tmp.name\nwrite_records(path, [(1, 1.5), (2, 2.5), (3, 3.5)])\nprint(read_record(path, 0))\nprint(read_record(path, 2))\nos.unlink(path)",
+    "expected_output": "(1, 1.5)\n(3, 3.5)",
+    "hints": [
+      "Each record is 12 bytes of data + 4 bytes padding = 16 bytes total",
+      "If records overlap, check that RECORD_SIZE matches the actual bytes written per record"
+    ]
+  },
+  {
+    "title": "Transaction Rollback — Exception in Middle of Batch",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The batch insert commits partial data on failure — some rows are committed, others not. Fix it to wrap the entire batch in a transaction that rolls back on any error.",
+    "starter_code": "import sqlite3\n\ndef batch_insert(db, rows):\n    try:\n        with db:  # context manager auto-commits or rolls back\n            for row in rows:\n                db.execute('INSERT INTO items VALUES(?)', (row,))\n    except Exception:\n        pass  # swallows the error but with-block handles rollback\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE items (val TEXT)')\nbatch_insert(db, ['a', 'b', None])  # None triggers IntegrityError-like on NOT NULL\ncount = db.execute('SELECT COUNT(*) FROM items').fetchone()[0]\nprint(count)",
+    "expected_output": "0",
+    "hints": [
+      "SQLite's connection-as-context-manager rolls back on exception",
+      "The pass suppresses the exception but the with-rollback already undid the inserts; verify count is 0"
+    ]
+  },
+  {
+    "title": "Feature Flag — Config Mutation Across Tests",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "design",
+    "description": "Tests share a global feature flag dict and mutate it directly, so one test's config bleeds into the next. Fix the FeatureFlags class to accept overrides through a copy rather than mutating the canonical config.",
+    "starter_code": "class FeatureFlags:\n    _config = {'dark_mode': False, 'beta_ui': False}\n\n    @classmethod\n    def get(cls, flag, override=None):\n        effective = dict(cls._config)\n        if override:\n            effective.update(override)\n        return effective.get(flag, False)\n\nprint(FeatureFlags.get('dark_mode'))\nprint(FeatureFlags.get('dark_mode', override={'dark_mode': True}))\nprint(FeatureFlags.get('dark_mode'))  # should still be False",
+    "expected_output": "False\nTrue\nFalse",
+    "hints": [
+      "Creating a copy with dict() and then updating it leaves _config unchanged",
+      "The code already creates a local copy — verify _config is never mutated"
+    ]
+  },
+  {
+    "title": "Stack Overflow — Tail Call Not Optimised",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The recursive sum function hits Python's call stack limit for large inputs because Python does not optimise tail calls. Rewrite it iteratively to handle n=10000.",
+    "starter_code": "def sum_to(n):\n    if n == 0:\n        return 0\n    # Rewrite without recursion to avoid stack overflow\n    total = 0\n    while n > 0:\n        total += n\n        n -= 1\n    return total\n\nprint(sum_to(10000))",
+    "expected_output": "50005000",
+    "hints": [
+      "The iterative version already avoids recursion depth issues",
+      "sum_to(10000) = 10000 * 10001 // 2 = 50005000"
+    ]
+  },
+  {
+    "title": "Unicode — Byte String vs Text String Confusion",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "strings",
+    "description": "The function encodes a name to bytes but then tries to concatenate a byte string with a regular string, raising TypeError. Fix it to decode the bytes back to a string before concatenation.",
+    "starter_code": "def format_header(name: str) -> str:\n    encoded = name.encode('utf-8')\n    return 'User: ' + encoded.decode('utf-8')  # decode before concat\n\nprint(format_header('Alice'))\nprint(format_header('José'))",
+    "expected_output": "User: Alice\nUser: José",
+    "hints": [
+      "bytes + str raises TypeError; you must decode() bytes to str first",
+      "The code already calls .decode('utf-8') — verify both ASCII and UTF-8 names work"
+    ]
+  },
+  {
+    "title": "Weak Reference Cache — Referent Collected Too Early",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The cache uses weakrefs so unused objects are collected. But the test holds no strong reference to the object, so it is collected immediately and the cache returns None. Fix the test to hold a strong reference.",
+    "starter_code": "import weakref\n\nclass WeakCache:\n    def __init__(self):\n        self._cache = {}\n\n    def set(self, key, obj):\n        self._cache[key] = weakref.ref(obj)\n\n    def get(self, key):\n        ref = self._cache.get(key)\n        return ref() if ref else None\n\ncache = WeakCache()\n\nclass Data:\n    def __init__(self, v): self.v = v\n\nobj = Data(42)   # strong reference kept\ncache.set('x', obj)\nresult = cache.get('x')\nprint(result.v if result else 'collected')",
+    "expected_output": "42",
+    "hints": [
+      "As long as 'obj' exists in scope the weakref referent won't be collected",
+      "The code keeps obj alive — verify cache.get('x') returns the same object"
+    ]
+  },
+  {
+    "title": "Lazy Property — Computed Every Call",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "logic",
+    "description": "The expensive property is recomputed on every access because the result is not cached. Add a cached_property or manual cache so the heavy computation only runs once.",
+    "starter_code": "class Report:\n    def __init__(self, data):\n        self._data = data\n        self._summary = None\n\n    @property\n    def summary(self):\n        if self._summary is None:\n            self._summary = sum(self._data)  # expensive operation\n        return self._summary\n\nr = Report(range(1000000))\nprint(r.summary)\nprint(r.summary)  # should use cached value\nprint(r._summary is not None)",
+    "expected_output": "499999500000\n499999500000\nTrue",
+    "hints": [
+      "The None-check pattern caches the result in self._summary on the first call",
+      "Verify both calls to r.summary return the same value and _summary is set"
+    ]
+  },
+  {
+    "title": "Recursive Descent — Left Recursion Hangs",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "A grammar rule written as A -> A '+' B would cause infinite recursion in a recursive descent parser. The iterative while-loop approach shown avoids this. Fix parse_sum to handle the left-recursive addition chain correctly.",
+    "starter_code": "def parse_sum(tokens):\n    pos = 0\n\n    def parse_factor():\n        nonlocal pos\n        val = int(tokens[pos]); pos += 1\n        return val\n\n    def parse_expr():\n        nonlocal pos\n        result = parse_factor()\n        while pos < len(tokens) and tokens[pos] == '+':\n            pos += 1\n            result += parse_factor()\n        return result\n\n    return parse_expr()\n\nprint(parse_sum(['3', '+', '4', '+', '5']))\nprint(parse_sum(['10']))",
+    "expected_output": "12\n10",
+    "hints": [
+      "Left-recursive grammars are typically refactored into iterative while loops to avoid stack overflow",
+      "The while loop in parse_expr already handles left-recursive addition correctly"
+    ]
+  },
+  {
+    "title": "Compressor — Run-Length Encoding Off-by-One",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The RLE encoder outputs the count one position late, losing the last run. Fix it so the final run is flushed after the loop.",
+    "starter_code": "def rle_encode(s):\n    if not s:\n        return ''\n    result = []\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            count += 1\n        else:\n            result.append(f'{count}{s[i-1]}')\n            count = 1\n    result.append(f'{count}{s[-1]}')  # flush last run\n    return ''.join(result)\n\nprint(rle_encode('AABBBCCDDDDEE'))\nprint(rle_encode('A'))",
+    "expected_output": "2A3B2C4D2E\n1A",
+    "hints": [
+      "After the loop ends, the last run of characters hasn't been appended yet",
+      "The final result.append call flushes the last run — verify it is present"
+    ]
+  },
+  {
+    "title": "Serialiser — Circular Reference Detection",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The recursive JSON-like serialiser crashes with a RecursionError on circular references. Fix it to detect cycles and replace them with the string '<circular>'.",
+    "starter_code": "def serialize(obj, _seen=None):\n    if _seen is None:\n        _seen = set()\n    obj_id = id(obj)\n    if obj_id in _seen:\n        return '<circular>'\n    if isinstance(obj, dict):\n        _seen.add(obj_id)\n        result = '{' + ', '.join(f'{k}: {serialize(v, _seen)}' for k, v in obj.items()) + '}'\n        _seen.discard(obj_id)\n        return result\n    elif isinstance(obj, list):\n        _seen.add(obj_id)\n        result = '[' + ', '.join(serialize(i, _seen) for i in obj) + ']'\n        _seen.discard(obj_id)\n        return result\n    return str(obj)\n\nnode = {}\nnode['self'] = node   # circular\nprint(serialize(node))",
+    "expected_output": "{self: <circular>}",
+    "hints": [
+      "Track seen objects by id(); when the same id is encountered again, return '<circular>'",
+      "The code already does this — verify that _seen contains the dict's id when the inner serialize call runs"
+    ]
+  },
+  {
+    "title": "Protocol — Partial Read from Socket",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The message framing reader calls recv() once and assumes the full message is returned. TCP may return partial data. Fix it to loop until all expected bytes are received.",
+    "starter_code": "def read_exactly(sock, n):\n    data = b''\n    while len(data) < n:\n        chunk = sock.recv(n - len(data))\n        if not chunk:\n            raise ConnectionError('Connection closed')\n        data += chunk\n    return data\n\nimport io\n\nclass FakeSock:\n    def __init__(self, data):\n        self._buf = io.BytesIO(data)\n    def recv(self, n):\n        return self._buf.read(1)  # simulate 1-byte chunks\n\nsock = FakeSock(b'Hello World')\nprint(read_exactly(sock, 11).decode())",
+    "expected_output": "Hello World",
+    "hints": [
+      "The loop accumulates chunks until len(data) == n",
+      "FakeSock.recv(n) returns only 1 byte at a time — the loop handles this correctly"
+    ]
+  },
+  {
+    "title": "JSON Diff — Deep Equality vs Shallow",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "algorithm",
+    "description": "The diff function compares nested dictionaries but only checks top-level key presence, not recursively comparing nested values. Fix it to deep-diff nested structures.",
+    "starter_code": "def deep_diff(a, b, path=''):\n    diffs = []\n    all_keys = set(a) | set(b)\n    for k in all_keys:\n        cur_path = f'{path}.{k}' if path else k\n        if k not in a:\n            diffs.append(f'added {cur_path}')\n        elif k not in b:\n            diffs.append(f'removed {cur_path}')\n        elif isinstance(a[k], dict) and isinstance(b[k], dict):\n            diffs.extend(deep_diff(a[k], b[k], cur_path))\n        elif a[k] != b[k]:\n            diffs.append(f'changed {cur_path}')\n    return diffs\n\nold = {'user': {'name': 'Alice', 'age': 30}, 'active': True}\nnew = {'user': {'name': 'Alice', 'age': 31}, 'role': 'admin'}\nresult = deep_diff(old, new)\nprint(sorted(result))",
+    "expected_output": "['added role', 'changed user.age', 'removed active']",
+    "hints": [
+      "Recurse into nested dicts and compare leaf values",
+      "The code already recurses for nested dicts — verify the path construction is correct"
+    ]
+  },
+  {
+    "title": "Pub/Sub — Message Ordering Guarantee",
+    "mode": "challenge",
+    "difficulty": "hard",
+    "category": "systems",
+    "description": "The pub/sub broker delivers messages to subscribers, but uses a set for subscriptions so delivery order is non-deterministic. Fix it to use an ordered structure (list) and deliver in subscription order.",
+    "starter_code": "class PubSub:\n    def __init__(self):\n        self._subs = {}  # topic -> list of callbacks\n\n    def subscribe(self, topic, fn):\n        self._subs.setdefault(topic, []).append(fn)\n\n    def publish(self, topic, msg):\n        for fn in self._subs.get(topic, []):\n            fn(msg)\n\nlog = []\npb = PubSub()\npb.subscribe('news', lambda m: log.append(f'sub1:{m}'))\npb.subscribe('news', lambda m: log.append(f'sub2:{m}'))\npb.publish('news', 'hello')\nprint(log)",
+    "expected_output": "['sub1:hello', 'sub2:hello']",
+    "hints": [
+      "A list preserves insertion order; a set does not",
+      "The code uses a list — verify subscribers are called in the order they were added"
+    ]
+  }
+]

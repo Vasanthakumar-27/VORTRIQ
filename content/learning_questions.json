@@ -1,0 +1,652 @@
+﻿[
+  {
+    "title": "Off-by-One in Range",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "This function should print numbers 1 through 5, but it prints 0 through 4 instead. Fix the range so the output starts at 1 and ends at 5.",
+    "starter_code": "def print_numbers():\n    for i in range(5):\n        print(i)\n\nprint_numbers()",
+    "expected_output": "1\n2\n3\n4\n5",
+    "hints": [
+      "range(n) starts at 0 by default — try range(1, 6)",
+      "range(start, stop) includes start but excludes stop"
+    ]
+  },
+  {
+    "title": "Integer Division Truncation",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function calculates the average of a list, but uses integer division (//) so the decimal part is lost. Fix it to return a proper float average.",
+    "starter_code": "def average(nums):\n    return sum(nums) // len(nums)\n\nprint(average([1, 2, 3, 4]))",
+    "expected_output": "2.5",
+    "hints": [
+      "// is floor division and discards the remainder",
+      "Use / for true division"
+    ]
+  },
+  {
+    "title": "Missing Return Statement",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function is supposed to double a number and give back the result, but the 'return' keyword is missing so it returns None. Fix it.",
+    "starter_code": "def double(n):\n    result = n * 2\n\nprint(double(5))",
+    "expected_output": "10",
+    "hints": [
+      "A function without a return statement implicitly returns None",
+      "Add 'return result' inside the function body"
+    ]
+  },
+  {
+    "title": "Wrong Comparison Operator",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "syntax",
+    "description": "The condition uses a single = (assignment) instead of == (equality test), causing a SyntaxError. Fix it so the function prints 'Even' for even numbers.",
+    "starter_code": "def check_even(n):\n    if n % 2 = 0:\n        print('Even')\n    else:\n        print('Odd')\n\ncheck_even(4)",
+    "expected_output": "Even",
+    "hints": [
+      "= is the assignment operator, == is the equality comparison",
+      "Change n % 2 = 0 to n % 2 == 0"
+    ]
+  },
+  {
+    "title": "String Concatenation Type Error",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The function tries to build a greeting by concatenating strings and an integer with +. Python raises a TypeError because you cannot add str and int directly. Fix it.",
+    "starter_code": "def greet(name, age):\n    print('Hello ' + name + ', you are ' + age + ' years old.')\n\ngreet('Alice', 30)",
+    "expected_output": "Hello Alice, you are 30 years old.",
+    "hints": [
+      "You cannot use + to concatenate str and int",
+      "Wrap age in str(), or use an f-string: f'Hello {name}, you are {age} years old.'"
+    ]
+  },
+  {
+    "title": "List Index Out of Range",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The code accesses index 5 on a 5-element list. Valid indices are 0–4. Fix it to print the last element using Python's negative indexing.",
+    "starter_code": "items = ['a', 'b', 'c', 'd', 'e']\nprint(items[5])",
+    "expected_output": "e",
+    "hints": [
+      "A list with 5 elements has indices 0, 1, 2, 3, 4 — index 5 does not exist",
+      "Use items[-1] to access the last element"
+    ]
+  },
+  {
+    "title": "Mutable Default Argument",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function appends items to a list default argument. Because default arguments are evaluated once and shared, two calls accumulate together. Fix it so each call starts with a fresh list.",
+    "starter_code": "def add_item(item, lst=[]):\n    lst.append(item)\n    return lst\n\nprint(add_item('a'))\nprint(add_item('b'))",
+    "expected_output": "['a']\n['b']",
+    "hints": [
+      "Default mutable arguments are created once — every call shares the same object",
+      "Use lst=None, then inside the function: if lst is None: lst = []"
+    ]
+  },
+  {
+    "title": "Wrong Boolean Logic — and vs or",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function should print 'Valid age' only when age is between 0 and 120 inclusive. It uses 'or' instead of 'and' so any number passes. Fix it.",
+    "starter_code": "def validate_age(age):\n    if age >= 0 or age <= 120:\n        print('Valid age')\n    else:\n        print('Invalid age')\n\nvalidate_age(150)",
+    "expected_output": "Invalid age",
+    "hints": [
+      "'or' means either condition is true — you need both to be true",
+      "Replace 'or' with 'and'"
+    ]
+  },
+  {
+    "title": "Infinite Loop — Missing Increment",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The while loop should count from 1 to 3, but the counter never changes. Add the missing increment statement.",
+    "starter_code": "i = 1\nwhile i <= 3:\n    print(i)\n    # missing increment here",
+    "expected_output": "1\n2\n3",
+    "hints": [
+      "Without changing i, the loop condition never becomes False",
+      "Add i += 1 at the end of the loop body"
+    ]
+  },
+  {
+    "title": "String vs Integer Comparison",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The age is stored as a string '20'. Comparing a string with the integer 18 raises a TypeError in Python 3. Fix it to correctly identify the person as an Adult.",
+    "starter_code": "age = '20'\nif age >= 18:\n    print('Adult')\nelse:\n    print('Minor')",
+    "expected_output": "Adult",
+    "hints": [
+      "In Python 3 you cannot use >= between str and int",
+      "Convert with int(age) before comparing"
+    ]
+  },
+  {
+    "title": "Missing Return in Recursive Base Case",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The recursive factorial function reaches the base case (n == 0) but only does 'pass' instead of returning a value. That causes None to propagate back and crash the multiplication. Fix it.",
+    "starter_code": "def factorial(n):\n    if n == 0:\n        pass\n    return n * factorial(n - 1)\n\nprint(factorial(4))",
+    "expected_output": "24",
+    "hints": [
+      "The base case must return 1 (the mathematical identity for multiplication)",
+      "Replace 'pass' with 'return 1'"
+    ]
+  },
+  {
+    "title": "Incorrect String Method — title() Instead of upper()",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function should convert a name to all uppercase. It incorrectly uses .title() which only capitalises the first letter of each word.",
+    "starter_code": "def shout(name):\n    return name.title()\n\nprint(shout('vortriq'))",
+    "expected_output": "VORTRIQ",
+    "hints": [
+      ".title() -> 'Vortriq', not 'VORTRIQ'",
+      "Use .upper() to convert the whole string to uppercase"
+    ]
+  },
+  {
+    "title": "Return Inside Loop Exits Too Early",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function should build and return a list of squares [1, 4, 9, 16, 25]. The return is accidentally placed inside the loop so only the first element is returned. Fix it.",
+    "starter_code": "def squares(n):\n    result = []\n    for i in range(1, n + 1):\n        result.append(i * i)\n        return result\n\nprint(squares(5))",
+    "expected_output": "[1, 4, 9, 16, 25]",
+    "hints": [
+      "A return inside a loop exits on the very first iteration",
+      "De-indent 'return result' so it is outside the for loop"
+    ]
+  },
+  {
+    "title": "Set Uses add(), Not append()",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The code tries to add an element to a set using .append(), which is a list method. Sets use a different method. Fix it.",
+    "starter_code": "unique = {1, 2, 3}\nunique.append(4)\nprint(sorted(unique))",
+    "expected_output": "[1, 2, 3, 4]",
+    "hints": [
+      "Sets do not have .append()",
+      "Use .add() to insert a single element into a set"
+    ]
+  },
+  {
+    "title": "KeyError — Missing Dictionary Key",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "Accessing a key that does not exist in a dictionary raises a KeyError. Fix the code to safely return 'N/A' when 'email' is absent.",
+    "starter_code": "user = {'name': 'Bob', 'age': 25}\nprint(user['email'])",
+    "expected_output": "N/A",
+    "hints": [
+      "Direct bracket access raises KeyError if the key is missing",
+      "Use user.get('email', 'N/A') to provide a default value"
+    ]
+  },
+  {
+    "title": "Modifying a List While Iterating",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "Removing items from a list while iterating over it causes Python to skip elements. The result is incomplete. Fix it to correctly keep only odd numbers.",
+    "starter_code": "nums = [1, 2, 3, 4, 5, 6]\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)\nprint(nums)",
+    "expected_output": "[1, 3, 5]",
+    "hints": [
+      "Mutating a list during iteration shifts indices and causes skips",
+      "Iterate over a copy: 'for n in nums[:]' then remove from the original"
+    ]
+  },
+  {
+    "title": "Wrong Slice to Extract Substring",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The code extracts the wrong portion of 'Hello World'. Fix the slice to print only 'World'.",
+    "starter_code": "text = 'Hello World'\nprint(text[0:5])",
+    "expected_output": "World",
+    "hints": [
+      "'Hello' occupies indices 0–4; 'World' starts at index 6",
+      "Use text[6:] or text[6:11]"
+    ]
+  },
+  {
+    "title": "Forgetting Parentheses to Call a Function",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The code prints the function object instead of its return value because the call parentheses are missing. Fix it.",
+    "starter_code": "def get_message():\n    return 'Debugging is a skill'\n\nprint(get_message)",
+    "expected_output": "Debugging is a skill",
+    "hints": [
+      "Writing a function name without () gives you a reference to the function itself",
+      "Add () after the function name: print(get_message())"
+    ]
+  },
+  {
+    "title": "Strings Are Immutable — replace() Returns New String",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function should replace both 'foo' and 'bar' with 'x'. The first .replace() result is discarded because it is not stored. Fix it.",
+    "starter_code": "def clean(s):\n    s.replace('foo', 'x')\n    return s.replace('bar', 'x')\n\nprint(clean('foo and bar'))",
+    "expected_output": "x and x",
+    "hints": [
+      "str.replace() returns a new string; it does not modify s in place",
+      "Assign the result: s = s.replace('foo', 'x') then s = s.replace('bar', 'x')"
+    ]
+  },
+  {
+    "title": "Global Variable — Missing 'global' Keyword",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function tries to increment a module-level counter but Python creates a local variable instead. Add the 'global' declaration to fix it.",
+    "starter_code": "counter = 0\n\ndef increment():\n    counter += 1\n\nincrement()\nincrement()\nprint(counter)",
+    "expected_output": "2",
+    "hints": [
+      "Without 'global counter', counter += 1 reads an undefined local variable",
+      "Add 'global counter' as the first line of increment()"
+    ]
+  },
+  {
+    "title": "XOR Instead of Exponentiation",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "syntax",
+    "description": "The code uses ^ to compute 2 to the power of 8. In Python ^ is bitwise XOR, not exponentiation. Fix it to print 256.",
+    "starter_code": "result = 2 ^ 8\nprint(result)",
+    "expected_output": "256",
+    "hints": [
+      "^ is bitwise XOR: 2 XOR 8 = 10, not 256",
+      "Python's exponentiation operator is **: 2 ** 8"
+    ]
+  },
+  {
+    "title": "Tuple Is Immutable — Use a List",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "coords is a tuple, which cannot be modified. Fix it to use a list so element 0 can be updated.",
+    "starter_code": "coords = (10, 20)\ncoords[0] = 99\nprint(coords)",
+    "expected_output": "[99, 20]",
+    "hints": [
+      "Tuples use () and are immutable; lists use [] and support item assignment",
+      "Change coords = (10, 20) to coords = [10, 20]"
+    ]
+  },
+  {
+    "title": "Overwriting Instead of Accumulating",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The loop uses = (assignment) instead of += (accumulation), so only the last value is kept. Fix it to correctly sum 1 through 5.",
+    "starter_code": "total = 0\nfor n in range(1, 6):\n    total = n\nprint(total)",
+    "expected_output": "15",
+    "hints": [
+      "= replaces the value on every iteration; += adds to it",
+      "Change 'total = n' to 'total += n'"
+    ]
+  },
+  {
+    "title": "Division by Zero — Missing Guard",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The function crashes with ZeroDivisionError when the denominator is 0. Add a guard to return 0 in that case.",
+    "starter_code": "def safe_divide(a, b):\n    return a / b\n\nprint(safe_divide(10, 0))",
+    "expected_output": "0",
+    "hints": [
+      "Check b == 0 before performing division",
+      "Return 0 early: if b == 0: return 0"
+    ]
+  },
+  {
+    "title": "Accessing a Missing Config Key",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "config['timeout'] doesn't exist in the dictionary. Fix the code to print the default value 30 when the key is absent.",
+    "starter_code": "config = {'host': 'localhost', 'port': 5432}\nprint(config['timeout'])",
+    "expected_output": "30",
+    "hints": [
+      "Direct bracket access raises KeyError if the key does not exist",
+      "Use config.get('timeout', 30)"
+    ]
+  },
+  {
+    "title": "Strings Have No .reverse() Method",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The code calls .reverse() on a string, but that method belongs to lists. Fix it to print the reversed string 'nohtyP'.",
+    "starter_code": "word = 'Python'\nword.reverse()\nprint(word)",
+    "expected_output": "nohtyP",
+    "hints": [
+      "str has no .reverse() method",
+      "Use word[::-1] for a reversed copy"
+    ]
+  },
+  {
+    "title": "Uninitialized Accumulator Variable",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The for loop tries to use += on 'total' before it is defined. Initialise the variable before the loop.",
+    "starter_code": "def total_sum(nums):\n    for n in nums:\n        total += n\n    return total\n\nprint(total_sum([10, 20, 30]))",
+    "expected_output": "60",
+    "hints": [
+      "total must be defined before the loop can add to it",
+      "Add 'total = 0' before the for loop"
+    ]
+  },
+  {
+    "title": "Empty else Block — Missing Print",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "When score < 60 the else branch does nothing (pass) so 'Failed' is never printed. Fix it.",
+    "starter_code": "def grade(score):\n    if score >= 60:\n        print('Passed')\n    else:\n        pass\n\ngrade(45)",
+    "expected_output": "Failed",
+    "hints": [
+      "pass is a placeholder that does nothing",
+      "Replace 'pass' with print('Failed')"
+    ]
+  },
+  {
+    "title": "len() Does Not Work on Integers",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The code tries to find the number of digits in 12345 using len() on an int, which raises a TypeError. Fix it.",
+    "starter_code": "n = 12345\nprint(len(n))",
+    "expected_output": "5",
+    "hints": [
+      "len() works on sequences (str, list, etc.), not on int",
+      "Convert first: len(str(n))"
+    ]
+  },
+  {
+    "title": "is vs == for Value Equality",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The code uses 'is' to compare two lists containing the same values. 'is' tests identity (same object), not equality. The result is False. Fix it to print True.",
+    "starter_code": "a = [1, 2, 3]\nb = [1, 2, 3]\nprint(a is b)",
+    "expected_output": "True",
+    "hints": [
+      "'is' checks whether both variables point to the exact same object in memory",
+      "Use '==' to check if two objects have equal values"
+    ]
+  },
+  {
+    "title": "Nonlocal Variable Not Declared",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The inner function tries to modify the enclosing function's 'count' variable, but without 'nonlocal' Python treats it as a new local. Add nonlocal to fix it.",
+    "starter_code": "def make_counter():\n    count = 0\n    def increment():\n        count += 1\n    increment()\n    increment()\n    increment()\n    return count\n\nprint(make_counter())",
+    "expected_output": "3",
+    "hints": [
+      "To modify an enclosing scope variable, you must declare it with 'nonlocal'",
+      "Add 'nonlocal count' as the first line of increment()"
+    ]
+  },
+  {
+    "title": "split() Without Separator on CSV Data",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The CSV string is split without specifying a separator, so split() uses whitespace and returns one element instead of three. Fix it to correctly split on commas.",
+    "starter_code": "data = 'alice,30,engineer'\nfields = data.split()\nprint(len(fields))",
+    "expected_output": "3",
+    "hints": [
+      "split() with no argument splits on whitespace",
+      "Pass the separator explicitly: data.split(',')"
+    ]
+  },
+  {
+    "title": "Variable Name Typo Causes NameError",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The variable is defined as 'pricePerUnit' but referenced as 'price_per_unit', raising a NameError. Fix the inconsistency.",
+    "starter_code": "pricePerUnit = 9.99\nquantity = 3\ntotal = price_per_unit * quantity\nprint(round(total, 2))",
+    "expected_output": "29.97",
+    "hints": [
+      "Python is case-sensitive and treats underscore names differently from camelCase",
+      "Rename 'pricePerUnit' to 'price_per_unit' (or vice versa) to make them match"
+    ]
+  },
+  {
+    "title": "Unreachable Code After Return",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function returns before print('Done') is reached. Move the return so both messages print and the status is still returned.",
+    "starter_code": "def process():\n    print('Starting')\n    return 'success'\n    print('Done')\n\nstatus = process()\nprint(status)",
+    "expected_output": "Starting\nDone\nsuccess",
+    "hints": [
+      "Any code after a return statement is unreachable",
+      "Move 'return success' to after print('Done')"
+    ]
+  },
+  {
+    "title": "Forgetting 'self' in Class Method",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The Dog.bark method is missing the 'self' parameter. Calling it on an instance passes the instance automatically and raises a TypeError. Fix the method signature.",
+    "starter_code": "class Dog:\n    def bark():\n        print('Woof!')\n\nd = Dog()\nd.bark()",
+    "expected_output": "Woof!",
+    "hints": [
+      "Instance methods receive the calling object as their first argument",
+      "Add 'self' as the first parameter: def bark(self):"
+    ]
+  },
+  {
+    "title": "Not Stripping Whitespace Before Comparison",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The command string '  quit  ' fails the equality check because of surrounding spaces. Strip the whitespace before comparing.",
+    "starter_code": "command = '  quit  '\nif command == 'quit':\n    print('Exiting')\nelse:\n    print('Unknown command')",
+    "expected_output": "Exiting",
+    "hints": [
+      "Strings with extra spaces won't match an expected value",
+      "Use command.strip() == 'quit'"
+    ]
+  },
+  {
+    "title": "Using %d Format for a Float",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The format string %d truncates the float 95.5 to 95. Fix it to display the full decimal value.",
+    "starter_code": "score = 95.5\nprint('Score: %d' % score)",
+    "expected_output": "Score: 95.5",
+    "hints": [
+      "%d formats an integer, dropping decimals",
+      "Use %f, %.1f, or an f-string: f'Score: {score}'"
+    ]
+  },
+  {
+    "title": "List Multiplication Creates Shared References",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "[[0]*3]*3 creates three references to the same inner list. Setting matrix[0][0]=1 changes all rows. Fix it so only row 0 is modified.",
+    "starter_code": "matrix = [[0]*3]*3\nmatrix[0][0] = 1\nprint(matrix[0])",
+    "expected_output": "[1, 0, 0]",
+    "hints": [
+      "[[0]*3]*3 repeats the same object — every row is the same list",
+      "Use [[0]*3 for _ in range(3)] to create independent rows"
+    ]
+  },
+  {
+    "title": "Iterating with Wrong Variable Name",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The inner loop prints 'i' instead of 'j', so both inner iterations display the outer counter. Fix it to print each combination of i and j as 'i*j=product'.",
+    "starter_code": "for i in range(1, 3):\n    for j in range(1, 3):\n        print(f'{i}*{i}={i*i}')",
+    "expected_output": "1*1=1\n1*2=2\n2*1=2\n2*2=4",
+    "hints": [
+      "The inner value should reference j, not repeat i",
+      "Change the f-string to f'{i}*{j}={i*j}'"
+    ]
+  },
+  {
+    "title": "Using 'and' Where 'or' Is Needed",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The access check should allow either admins or moderators. Using 'and' requires both conditions, which can never be true for a single role string. Fix it.",
+    "starter_code": "def check_access(role):\n    if role == 'admin' and role == 'moderator':\n        print('Allowed')\n    else:\n        print('Denied')\n\ncheck_access('admin')",
+    "expected_output": "Allowed",
+    "hints": [
+      "A variable cannot simultaneously equal two different strings",
+      "Use 'or': if role == 'admin' or role == 'moderator'"
+    ]
+  },
+  {
+    "title": "Printing Function Object Instead of Result",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "max is printed without calling it, so Python shows the built-in function representation. Fix it to print the maximum of the list.",
+    "starter_code": "nums = [3, 1, 4, 1, 5, 9]\nprint(max)",
+    "expected_output": "9",
+    "hints": [
+      "Printing max without () shows <built-in function max>",
+      "Call it: print(max(nums))"
+    ]
+  },
+  {
+    "title": "Condition Always True Due to = in while",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "syntax",
+    "description": "The while condition should stop when retries reach 3, but using = instead of == causes a SyntaxError (or logical bug). Fix it to print retry counts 1, 2, 3 then stop.",
+    "starter_code": "retries = 0\nwhile retries < 3:\n    retries += 1\n    print(f'Retry {retries}')\nprint('Done')",
+    "expected_output": "Retry 1\nRetry 2\nRetry 3\nDone",
+    "hints": [
+      "This code is actually correct — read it carefully",
+      "If you were getting wrong output, check that += is used, not ="
+    ]
+  },
+  {
+    "title": "Dictionary Built from Wrong Keys",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function creates a dict mapping each word to its length, but the comprehension uses len(word) as both key and value. Fix it to map word -> length.",
+    "starter_code": "words = ['cat', 'elephant', 'ox']\nlengths = {len(w): len(w) for w in words}\nprint(lengths)",
+    "expected_output": "{'cat': 3, 'elephant': 8, 'ox': 2}",
+    "hints": [
+      "The key should be the word, not its length",
+      "Use {w: len(w) for w in words}"
+    ]
+  },
+  {
+    "title": "IndexError Reading Empty List",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The code assumes the list is non-empty and reads index 0, but the list may be empty. Fix it to print 'Nothing' when the list is empty.",
+    "starter_code": "def first_item(lst):\n    return lst[0]\n\nresult = first_item([])\nprint(result if result else 'Nothing')",
+    "expected_output": "Nothing",
+    "hints": [
+      "Accessing index 0 on [] raises IndexError",
+      "Check 'if not lst: return None' (or similar) before accessing the element"
+    ]
+  },
+  {
+    "title": "Wrong Method for Counting Occurrences",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The code uses .index() to count how many times 'a' appears in a string, but .index() returns the position of the first occurrence, not the count. Fix it.",
+    "starter_code": "text = 'banana'\nprint(text.index('a'))",
+    "expected_output": "3",
+    "hints": [
+      ".index() gives the first position of the character",
+      "Use .count('a') if you want occurrences, or keep .index('a') — but check: what is the first 'a' position in 'banana'?"
+    ]
+  },
+  {
+    "title": "Breaking Out of Loop Too Early",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function should find all even numbers in a range but uses 'break' rather than 'continue', so it stops at the first even number. Fix it to collect all evens.",
+    "starter_code": "def find_evens(n):\n    evens = []\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            evens.append(i)\n            break\n    return evens\n\nprint(find_evens(10))",
+    "expected_output": "[2, 4, 6, 8, 10]",
+    "hints": [
+      "break exits the loop completely; continue skips to the next iteration",
+      "Remove the break statement"
+    ]
+  },
+  {
+    "title": "Comparing to Wrong Type in Filter",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The function filters numbers greater than the string '5' instead of the integer 5, causing a TypeError in Python 3. Fix the type of the threshold.",
+    "starter_code": "nums = [1, 3, 5, 7, 9]\nresult = [n for n in nums if n > '5']\nprint(result)",
+    "expected_output": "[7, 9]",
+    "hints": [
+      "You cannot compare int and str with >",
+      "Change '5' to 5 (the integer)"
+    ]
+  },
+  {
+    "title": "Printing Sorted List vs Sort In-Place",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "logic",
+    "description": "The code calls .sort() and prints the return value, which is None. Fix it to print the sorted list.",
+    "starter_code": "nums = [5, 2, 8, 1, 9]\nprint(nums.sort())",
+    "expected_output": "[1, 2, 5, 8, 9]",
+    "hints": [
+      "list.sort() sorts in-place and returns None",
+      "Either print(sorted(nums)) or: nums.sort() then print(nums)"
+    ]
+  },
+  {
+    "title": "Concatenating List with String Using +",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "runtime",
+    "description": "The join produces a string, then the code tries to add a list [' jumps'] to it with +. You cannot concatenate str and list. Fix it.",
+    "starter_code": "words = ['the', 'quick', 'brown', 'fox']\nsentence = ' '.join(words) + [' jumps']\nprint(sentence)",
+    "expected_output": "the quick brown fox jumps",
+    "hints": [
+      "str + list raises TypeError",
+      "Use ' '.join(words) + ' jumps' (add a string, not a list)"
+    ]
+  },
+  {
+    "title": "Missing Colon on Function Definition",
+    "mode": "learning",
+    "difficulty": "easy",
+    "category": "syntax",
+    "description": "The function definition does not end with a colon, causing a SyntaxError. Fix it.",
+    "starter_code": "def greet(name)\n    print(f'Hello, {name}!')\n\ngreet('World')",
+    "expected_output": "Hello, World!",
+    "hints": [
+      "Every function definition must end with ':'",
+      "Add ':' after def greet(name)"
+    ]
+  }
+]

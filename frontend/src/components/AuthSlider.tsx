@@ -6,13 +6,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  Eye, EyeOff, Loader2, AlertCircle, CheckCircle2,
+  Eye, EyeOff, AlertCircle, CheckCircle2,
   ArrowLeft, Code2, Bug, Timer, Sparkles, ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AxiosError } from 'axios';
 import { ApiError } from '@/types';
 import DecryptedText from './DecryptedText';
+import { VortLoader } from './VortLoader';
 import VariableProximity from './VariableProximity';
 
 
@@ -84,7 +85,7 @@ function BrandPanel({ isSignIn, onSwitch }: { isSignIn: boolean; onSwitch: () =>
           <VariableProximity
             label={
               isSignIn
-                ? 'Join engineers building real debugging skills Ã¢â‚¬â€ one simulation at a time.'
+                ? 'Join engineers building real debugging skills — one simulation at a time.'
                 : 'Continue your real-world engineering training journey.'
             }
             className="text-beige-300 text-base leading-relaxed block"
@@ -141,7 +142,7 @@ function BrandPanel({ isSignIn, onSwitch }: { isSignIn: boolean; onSwitch: () =>
 function SignInForm({ onSwitch }: { onSwitch: () => void }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { login, isLoading } = useAuth();
+  const { login } = useAuth();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
@@ -206,16 +207,25 @@ function SignInForm({ onSwitch }: { onSwitch: () => void }) {
 
         <button
           type="submit"
-          disabled={isSubmitting || isLoading}
+          disabled={isSubmitting}
           className="btn-accent w-full py-4 flex items-center justify-center gap-2 text-base"
         >
-          {isSubmitting || isLoading ? (
-            <><Loader2 size={18} className="animate-spin" /> Signing inÃ¢â‚¬Â¦</>
+          {isSubmitting ? (
+            <><VortLoader size="sm" /> Signing in…</>
           ) : (
             <><Sparkles size={16} /><DecryptedText text="Sign In" animateOn="hover" speed={20} /></>
           )}
         </button>
       </form>
+
+      <div className="flex items-center justify-between mt-4">
+        <Link
+          href="/forgot-password"
+          className="text-xs text-beige-500 hover:text-beige-300 transition-colors"
+        >
+          Forgot password?
+        </Link>
+      </div>
 
       <p className="mt-6 text-center text-beige-400 text-sm">
         Don&apos;t have an account?{' '}
@@ -317,7 +327,7 @@ function SignUpForm({ onSwitch }: { onSwitch: () => void }) {
           className="btn-accent w-full py-4 flex items-center justify-center gap-2 text-base"
         >
           {isSubmitting || isLoading ? (
-            <><Loader2 size={18} className="animate-spin" /> Creating accountÃ¢â‚¬Â¦</>
+            <><VortLoader size="sm" /> Creating account…</>
           ) : (
             <><Sparkles size={16} /><DecryptedText text="Create Account" animateOn="hover" speed={20} /></>
           )}

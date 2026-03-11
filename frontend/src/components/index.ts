@@ -9,3 +9,8 @@ export { ProfileDropdown } from './ProfileDropdown';
 export { ChangePasswordModal } from './ChangePasswordModal';
 export { UploadDetailsModal } from './UploadDetailsModal';
 export { ToastProvider } from './ToastProvider';
+export { default as TimerBar } from './TimerBar';
+export { default as ScoreDisplay } from './ScoreDisplay';
+export { default as NavBar } from './NavBar';
+export { default as MotivationalQuote } from './MotivationalQuote';
+export { VortLoader } from './VortLoader';

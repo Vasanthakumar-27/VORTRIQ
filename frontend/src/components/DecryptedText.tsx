@@ -3,88 +3,122 @@ import React, { useEffect, useRef, useState } from 'react';
 interface DecryptedTextProps {
   text: string;
   speed?: number;
-  maxIterations?: number;
+  /** Scramble ticks before the reveal phase begins */
+  scrambleTicks?: number;
   characters?: string;
   className?: string;
   parentClassName?: string;
   encryptedClassName?: string;
   animateOn?: 'hover' | 'view';
-  revealDirection?: 'start' | 'end';
-  sequential?: boolean;
-  useOriginalCharsOnly?: boolean;
+  /** Delay in ms before animation starts (useful for staggering multiple elements) */
+  delay?: number;
 }
 
-const DEFAULT_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+const DEFAULT_CHARS =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?ΑΒΓΔΩΨΞΦλπθσδ∑∏∂∇≠≈√∞';
+
+const rnd = (chars: string) => chars[Math.floor(Math.random() * chars.length)];
 
 const DecryptedText: React.FC<DecryptedTextProps> = ({
   text,
   speed = 40,
-  maxIterations = 8,
+  scrambleTicks = 10,
   characters = DEFAULT_CHARS,
   className = '',
   parentClassName = '',
   encryptedClassName = '',
   animateOn = 'hover',
-  revealDirection = 'start',
-  sequential = false,
-  useOriginalCharsOnly = true,
+  delay = 0,
 }) => {
-  const [display, setDisplay] = useState(text);
-  const [revealed, setRevealed] = useState(false);
+  const [display, setDisplay] = useState<string>('');
+  const [phase, setPhase] = useState<'idle' | 'scramble' | 'reveal' | 'done'>('idle');
   const ref = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Start = blank → scramble random chars → sequential reveal
+  const startAnimation = () => {
+    if (phase !== 'idle') return;
+
+    const trigger = () => {
+      setPhase('scramble');
+      let tick = 0;
+
+      timerRef.current = setInterval(() => {
+        tick++;
+
+        if (tick <= scrambleTicks) {
+          // Phase 1: full random scramble
+          setDisplay(
+            text
+              .split('')
+              .map((c) => (c === ' ' ? ' ' : rnd(characters)))
+              .join('')
+          );
+        } else {
+          // Phase 2: sequential left-to-right reveal
+          const revealed = tick - scrambleTicks;
+          if (revealed > text.length) {
+            setDisplay(text);
+            setPhase('done');
+            clearInterval(timerRef.current!);
+            return;
+          }
+          setDisplay(
+            text
+              .split('')
+              .map((c, i) => {
+                if (c === ' ') return ' ';
+                if (i < revealed) return c;
+                return rnd(characters);
+              })
+              .join('')
+          );
+        }
+      }, speed);
+    };
+
+    if (delay > 0) {
+      setTimeout(trigger, delay);
+    } else {
+      trigger();
+    }
+  };
 
   useEffect(() => {
     if (animateOn === 'view') {
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            reveal();
+            startAnimation();
             observer.disconnect();
           }
         },
-        { threshold: 0.2 }
+        { threshold: 0.15 }
       );
       if (ref.current) observer.observe(ref.current);
       return () => observer.disconnect();
     }
-    // eslint-disable-next-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const randomChar = (i: number) => {
-    if (useOriginalCharsOnly && text[i] && text[i] !== ' ') return text[i];
-    return characters[Math.floor(Math.random() * characters.length)];
-  };
-
-  const reveal = () => {
-    setRevealed(true);
-    let iterations = 0;
-    let revealedText = text.split('');
-    let interval = setInterval(() => {
-      let newText = revealedText.map((char, i) => {
-        if (char === ' ' || (sequential && i > iterations)) return char;
-        if (iterations >= maxIterations) return char;
-        return randomChar(i);
-      });
-      setDisplay(newText.join(''));
-      iterations++;
-      if (iterations > maxIterations) {
-        setDisplay(text);
-        clearInterval(interval);
-      }
-    }, speed);
-  };
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
 
   const handleMouseEnter = () => {
-    if (animateOn === 'hover' && !revealed) reveal();
+    if (animateOn === 'hover' && phase === 'idle') startAnimation();
   };
 
+  const shownText = phase === 'idle' ? text : display;
+  const isScrambling = phase === 'scramble';
+
   return (
-    <span
-      ref={ref}
-      className={`${parentClassName}`}
-      onMouseEnter={handleMouseEnter}
-    >
-      <span className={revealed ? className : encryptedClassName}>{display}</span>
+    <span ref={ref} className={parentClassName} onMouseEnter={handleMouseEnter}>
+      <span className={isScrambling ? (encryptedClassName || className) : className}>
+        {shownText}
+      </span>
     </span>
   );
 };

@@ -48,29 +48,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
-  // Login handler
+  // Login handler — does NOT touch global isLoading; let react-hook-form isSubmitting manage the button
   const login = async (email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      await authApi.login({ email, password });
-      const userData = await authApi.getMe();
-      setUser(userData);
-      router.push('/dashboard');
-    } finally {
-      setIsLoading(false);
-    }
+    await authApi.login({ email, password });
+    const userData = await authApi.getMe();
+    setUser(userData);
+    router.push(userData.is_admin ? '/admin' : '/dashboard');
   };
 
   // Register handler
   const register = async (email: string, username: string, password: string) => {
-    setIsLoading(true);
-    try {
-      await authApi.register({ email, username, password });
-      // Auto-login after registration
-      await login(email, password);
-    } finally {
-      setIsLoading(false);
-    }
+    await authApi.register({ email, username, password });
+    // Auto-login after registration
+    await login(email, password);
   };
 
   // Logout handler

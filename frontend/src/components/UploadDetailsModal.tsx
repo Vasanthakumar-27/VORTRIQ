@@ -3,7 +3,8 @@
 import * as React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Upload, User, Briefcase, MapPin, Phone, Loader2, Camera, AlertCircle } from 'lucide-react';
+import { X, Upload, User, Briefcase, MapPin, Phone, Camera, AlertCircle } from 'lucide-react';
+import { VortLoader } from './VortLoader';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -344,7 +345,7 @@ export function UploadDetailsModal({ open, onOpenChange }: UploadDetailsModalPro
                       >
                         {isSubmitting ? (
                           <>
-                            <Loader2 className="animate-spin" size={18} />
+                            <VortLoader size="sm" />
                             Saving...
                           </>
                         ) : (

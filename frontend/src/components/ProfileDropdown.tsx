@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
 
 interface ProfileDropdownProps {
   onChangePassword: () => void;
@@ -151,40 +152,34 @@ export function ProfileDropdown({ onChangePassword, onUploadDetails }: ProfileDr
 
                   <DropdownMenu.Separator className="h-px bg-dark-700/50 my-2" />
 
-                  <DropdownMenu.Item asChild>
-                    <Link
-                      href="/settings"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <Settings className="text-beige-400" size={16} />
-                      </div>
-                      <span className="font-medium">Settings</span>
-                    </Link>
+                  <DropdownMenu.Item
+                    onSelect={() => toast('Settings coming soon!', { icon: '⚙️' })}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
+                      <Settings className="text-beige-400" size={16} />
+                    </div>
+                    <span className="font-medium">Settings</span>
                   </DropdownMenu.Item>
 
-                  <DropdownMenu.Item asChild>
-                    <Link
-                      href="/notifications"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <Bell className="text-beige-400" size={16} />
-                      </div>
-                      <span className="font-medium">Notifications</span>
-                    </Link>
+                  <DropdownMenu.Item
+                    onSelect={() => toast('Notifications coming soon!', { icon: '🔔' })}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
+                      <Bell className="text-beige-400" size={16} />
+                    </div>
+                    <span className="font-medium">Notifications</span>
                   </DropdownMenu.Item>
 
-                  <DropdownMenu.Item asChild>
-                    <Link
-                      href="/help"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
-                        <HelpCircle className="text-beige-400" size={16} />
-                      </div>
-                      <span className="font-medium">Help & Support</span>
-                    </Link>
+                  <DropdownMenu.Item
+                    onSelect={() => toast('Help & support coming soon!', { icon: '❓' })}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-beige-200 hover:text-white hover:bg-dark-800/80 cursor-pointer transition-colors outline-none focus:bg-dark-800/80"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-dark-700/50 flex items-center justify-center">
+                      <HelpCircle className="text-beige-400" size={16} />
+                    </div>
+                    <span className="font-medium">Help & Support</span>
                   </DropdownMenu.Item>
 
                   <DropdownMenu.Separator className="h-px bg-dark-700/50 my-2" />

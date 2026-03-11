@@ -21,3 +21,9 @@ email-validator==2.1.0
 
 # Utilities
 python-dotenv==1.0.0
+
+# Rate Limiting
+slowapi==0.1.9
+
+# Async HTTP (for health-check DB ping)
+httpx==0.26.0

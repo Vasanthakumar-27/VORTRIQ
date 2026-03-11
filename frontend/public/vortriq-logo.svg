@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 165" fill="none" role="img" aria-label="VORTRIQ">
+  <title>VORTRIQ</title>
+  <defs>
+    <!-- Metallic steel-blue gradient for text (bright on dark bg) -->
+    <linearGradient id="vq-metal" x1="0" y1="42" x2="0" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#FFFFFF"/>
+      <stop offset="12%"  stop-color="#D8EEFF"/>
+      <stop offset="35%"  stop-color="#90C8F0"/>
+      <stop offset="60%"  stop-color="#5BA8D8"/>
+      <stop offset="80%"  stop-color="#3A85B8"/>
+      <stop offset="100%" stop-color="#2266A0"/>
+    </linearGradient>
+    <!-- Warm orange aura behind brain -->
+    <radialGradient id="vq-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#FF7200" stop-opacity="0.38"/>
+      <stop offset="55%"  stop-color="#FF4400" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FF2200" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Circuit line glow (dual-stage: soft ambient + tight core) -->
+    <filter id="vq-line-glow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="soft"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="hard"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="hard"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Junction dot glow (brighter) -->
+    <filter id="vq-dot-glow" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="bigBlur"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="midBlur"/>
+      <feMerge>
+        <feMergeNode in="bigBlur"/>
+        <feMergeNode in="midBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Text blue glow for dark background -->
+    <filter id="vq-text-depth" x="-8%" y="-8%" width="116%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="glow"/>
+      <feFlood flood-color="#1A6DB5" flood-opacity="0.5" result="color"/>
+      <feComposite in="color" in2="glow" operator="in" result="coloredGlow"/>
+      <feMerge><feMergeNode in="coloredGlow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Warm orange ambient glow behind the brain circuit -->
+  <ellipse cx="305" cy="90" rx="82" ry="82" fill="url(#vq-aura)"/>
+
+  <!-- ═══════════════ CIRCUIT BRAIN ═══════════════ -->
+  <!-- Centered at x=305. Structure is a binary tree of right-angle circuit traces -->
+  <!-- representing a stylised brain viewed face-on. -->
+  <g filter="url(#vq-line-glow)" stroke="#F97316" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Trunk (thickest) -->
+    <line x1="305" y1="152" x2="305" y2="116" stroke-width="3.8"/>
+
+    <!-- Layer 1: first bifurcation -->
+    <polyline points="305,116 283,116 283,100" stroke-width="3.2"/>
+    <polyline points="305,116 327,116 327,100" stroke-width="3.2"/>
+
+    <!-- Layer 2: second bifurcation — left subtree -->
+    <polyline points="283,100 265,100 265,82" stroke-width="2.6"/>
+    <polyline points="283,100 301,100 301,82" stroke-width="2.6"/>
+    <!-- Layer 2: second bifurcation — right subtree -->
+    <polyline points="327,100 309,100 309,82" stroke-width="2.6"/>
+    <polyline points="327,100 345,100 345,82" stroke-width="2.6"/>
+
+    <!-- Layer 3: left-left branches -->
+    <polyline points="265,82 252,82 252,62" stroke-width="2.1"/>
+    <line x1="265" y1="82" x2="265" y2="62" stroke-width="2.1"/>
+    <!-- Layer 3: left-right branches -->
+    <polyline points="301,82 288,82 288,62" stroke-width="2.1"/>
+    <line x1="301" y1="82" x2="301" y2="62" stroke-width="2.1"/>
+    <!-- Layer 3: right-left branches -->
+    <line x1="309" y1="82" x2="309" y2="62" stroke-width="2.1"/>
+    <polyline points="309,82 322,82 322,62" stroke-width="2.1"/>
+    <!-- Layer 3: right-right branches -->
+    <line x1="345" y1="82" x2="345" y2="62" stroke-width="2.1"/>
+    <polyline points="345,82 358,82 358,62" stroke-width="2.1"/>
+
+    <!-- Layer 3 cap horizontals at y=62 -->
+    <line x1="252" y1="62" x2="265" y2="62" stroke-width="2.1"/>
+    <line x1="288" y1="62" x2="301" y2="62" stroke-width="2.1"/>
+    <line x1="309" y1="62" x2="322" y2="62" stroke-width="2.1"/>
+    <line x1="345" y1="62" x2="358" y2="62" stroke-width="2.1"/>
+
+    <!-- Layer 4 branches (thinner) -->
+    <polyline points="252,62 252,44 260,44" stroke-width="1.6"/>
+    <line x1="265" y1="62" x2="265" y2="44" stroke-width="1.6"/>
+    <line x1="288" y1="62" x2="288" y2="44" stroke-width="1.6"/>
+    <polyline points="301,62 301,44 293,44" stroke-width="1.6"/>
+    <polyline points="309,62 309,44 317,44" stroke-width="1.6"/>
+    <line x1="322" y1="62" x2="322" y2="44" stroke-width="1.6"/>
+    <line x1="345" y1="62" x2="345" y2="44" stroke-width="1.6"/>
+    <polyline points="358,62 358,44 350,44" stroke-width="1.6"/>
+
+    <!-- Layer 4 cap horizontals at y=44 -->
+    <line x1="260" y1="44" x2="265" y2="44" stroke-width="1.6"/>
+    <line x1="288" y1="44" x2="293" y2="44" stroke-width="1.6"/>
+    <line x1="317" y1="44" x2="322" y2="44" stroke-width="1.6"/>
+    <line x1="345" y1="44" x2="350" y2="44" stroke-width="1.6"/>
+
+    <!-- Layer 5 (crown — finest) -->
+    <polyline points="260,44 260,28 270,28" stroke-width="1.2"/>
+    <polyline points="293,44 293,28 283,28" stroke-width="1.2"/>
+    <polyline points="317,44 317,28 327,28" stroke-width="1.2"/>
+    <polyline points="350,44 350,28 340,28" stroke-width="1.2"/>
+
+    <!-- Crown horizontals at y=28 -->
+    <line x1="270" y1="28" x2="283" y2="28" stroke-width="1.2"/>
+    <line x1="327" y1="28" x2="340" y2="28" stroke-width="1.2"/>
+    <!-- Subtle cross-brain crown connector -->
+    <line x1="283" y1="28" x2="327" y2="28" stroke-width="0.8" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- ── Orange glowing junction nodes ── -->
+  <g fill="#F97316" filter="url(#vq-dot-glow)">
+    <!-- Root -->
+    <circle cx="305" cy="116" r="4.2"/>
+    <!-- Layer 1 -->
+    <circle cx="283" cy="116" r="3.5"/> <circle cx="327" cy="116" r="3.5"/>
+    <circle cx="283" cy="100" r="3.5"/> <circle cx="327" cy="100" r="3.5"/>
+    <!-- Layer 2 -->
+    <circle cx="265" cy="100" r="3"/>   <circle cx="301" cy="100" r="3"/>
+    <circle cx="309" cy="100" r="3"/>   <circle cx="345" cy="100" r="3"/>
+    <circle cx="265" cy="82"  r="3"/>   <circle cx="301" cy="82"  r="3"/>
+    <circle cx="309" cy="82"  r="3"/>   <circle cx="345" cy="82"  r="3"/>
+    <!-- Layer 3 side nodes -->
+    <circle cx="252" cy="82"  r="2.6"/> <circle cx="288" cy="82"  r="2.6"/>
+    <circle cx="322" cy="82"  r="2.6"/> <circle cx="358" cy="82"  r="2.6"/>
+    <!-- Layer 3 top nodes -->
+    <circle cx="252" cy="62"  r="2.6"/> <circle cx="265" cy="62"  r="2.6"/>
+    <circle cx="288" cy="62"  r="2.6"/> <circle cx="301" cy="62"  r="2.6"/>
+    <circle cx="309" cy="62"  r="2.6"/> <circle cx="322" cy="62"  r="2.6"/>
+    <circle cx="345" cy="62"  r="2.6"/> <circle cx="358" cy="62"  r="2.6"/>
+    <!-- Layer 4 nodes -->
+    <circle cx="252" cy="44"  r="2.2"/> <circle cx="260" cy="44"  r="2.2"/>
+    <circle cx="265" cy="44"  r="2.2"/> <circle cx="288" cy="44"  r="2.2"/>
+    <circle cx="293" cy="44"  r="2.2"/> <circle cx="301" cy="44"  r="2.2"/>
+    <circle cx="309" cy="44"  r="2.2"/> <circle cx="317" cy="44"  r="2.2"/>
+    <circle cx="322" cy="44"  r="2.2"/> <circle cx="345" cy="44"  r="2.2"/>
+    <circle cx="350" cy="44"  r="2.2"/> <circle cx="358" cy="44"  r="2.2"/>
+    <!-- Crown nodes -->
+    <circle cx="260" cy="28"  r="1.9"/> <circle cx="270" cy="28"  r="1.9"/>
+    <circle cx="283" cy="28"  r="1.9"/> <circle cx="293" cy="28"  r="1.9"/>
+    <circle cx="317" cy="28"  r="1.9"/> <circle cx="327" cy="28"  r="1.9"/>
+    <circle cx="340" cy="28"  r="1.9"/> <circle cx="350" cy="28"  r="1.9"/>
+  </g>
+
+  <!-- ═══════════════ "VOR" — metallic steel-blue ═══════════════ -->
+  <text
+    x="6" y="148"
+    font-family="Impact, 'Arial Black', Arial, sans-serif"
+    font-size="108"
+    font-weight="900"
+    letter-spacing="-1"
+    fill="url(#vq-metal)"
+    stroke="#082035"
+    stroke-width="0.6"
+    paint-order="stroke fill"
+    filter="url(#vq-text-depth)"
+  >VOR</text>
+
+  <!-- ═══════════════ "RIQ" — metallic steel-blue ═══════════════ -->
+  <text
+    x="376" y="148"
+    font-family="Impact, 'Arial Black', Arial, sans-serif"
+    font-size="108"
+    font-weight="900"
+    letter-spacing="-1"
+    fill="url(#vq-metal)"
+    stroke="#082035"
+    stroke-width="0.6"
+    paint-order="stroke fill"
+    filter="url(#vq-text-depth)"
+  >RIQ</text>
+</svg>

@@ -14,6 +14,27 @@ from typing import Dict, Optional
 import logging
 import json
 
+from app.config import settings
+from app.execution import python_runner, javascript_runner, java_runner, cpp_runner
+
+# Registry maps normalised language key → runner module
+_RUNNERS = {
+    "python":     python_runner,
+    "javascript": javascript_runner,
+    "java":       java_runner,
+    "cpp":        cpp_runner,
+}
+
+SUPPORTED_LANGUAGES = list(_RUNNERS.keys())
+
+# Aliases → canonical key
+_ALIASES: Dict[str, str] = {
+    "js":   "javascript",
+    "node": "javascript",
+    "c++":  "cpp",
+    "c":    "cpp",
+}
+
 logger = logging.getLogger(__name__)
 
 # Check if Docker is available
@@ -38,174 +59,173 @@ DOCKER_IMAGE = f"{DOCKER_IMAGE_NAME}:{DOCKER_IMAGE_TAG}"
 class CodeExecutor:
     """
     Service for executing Python code safely.
-    
+
     Features:
-    - Execution timeout (default 5 seconds)
-    - Memory limits (via ulimit)
-    - Resource isolation
+    - Execution timeout (configured via settings.EXECUTION_TIMEOUT)
+    - Memory limits (via Docker --memory flag)
+    - No network access in Docker (--network none)
     - Output capture (stdout/stderr)
     - Temporary file cleanup
     """
-    
-    # Security constraints
-    EXECUTION_TIMEOUT = 5  # seconds
-    MAX_OUTPUT_SIZE = 10000  # characters
-    MEMORY_LIMIT_MB = 128  # ulimit -v
+
+    # Security constraints — pulled from app settings so they're configurable via .env
+    @property
+    def EXECUTION_TIMEOUT(self) -> int:
+        return settings.EXECUTION_TIMEOUT
+
+    @property
+    def MAX_OUTPUT_SIZE(self) -> int:
+        return settings.MAX_OUTPUT_SIZE
+
+    @property
+    def MEMORY_LIMIT_MB(self) -> int:
+        return settings.MEMORY_LIMIT_MB
+
+    # Class-level aliases kept for _run_local / _run_with_docker (static methods read them)
+    _TIMEOUT: int = 5
+    _MAX_OUTPUT: int = 10_000
+    _MEMORY_MB: int = 128
     
     @staticmethod
     def execute(code: str, language: str = "python") -> Dict[str, any]:
         """
         Execute user code safely.
-        
-        Args:
-            code: Source code to execute
-            language: Programming language (currently only "python" supported)
-        
-        Returns:
-            Dict with keys: output, error, execution_time, status
-        
-        Status values:
-            - "success": Code ran without errors
-            - "timeout": Execution exceeded time limit
-            - "error": Runtime error occurred
-            - "sandbox_error": Could not create/run sandbox
+
+        Supports: python, javascript (node), java, cpp.
+        Routes to the appropriate runner in app/execution/.
+
+        Returns dict: output, error, execution_time, status
         """
-        
-        if language != "python":
+        language = _ALIASES.get(language.lower(), language.lower())
+        if language not in _RUNNERS:
             return {
                 "output": "",
-                "error": f"Language '{language}' not supported. Use 'python'.",
+                "error": f"Language '{language}' is not supported. Supported: {', '.join(SUPPORTED_LANGUAGES)}.",
                 "execution_time": 0.0,
                 "status": "error"
             }
-        
-        # Create temporary file for code
-        temp_file = None
+
         start_time = time.time()
-        
         try:
-            # Write code to temporary file
-            with tempfile.NamedTemporaryFile(
-                mode='w',
-                suffix='.py',
-                delete=False,
-                dir=tempfile.gettempdir()
-            ) as f:
-                temp_file = f.name
-                f.write(code)
-            
-            logger.info(f"Created temp file: {temp_file}")
-            
-            # Execute code with timeout and resource limits
-            result = CodeExecutor._run_with_timeout(temp_file)
-            
+            runner = _RUNNERS[language]
+            docker_img = DOCKER_IMAGE if (DOCKER_AVAILABLE and language == "python") else ""
+            logger.info("Executing %s code via %s runner", language, language)
+            result = runner.run(
+                code,
+                timeout=settings.EXECUTION_TIMEOUT,
+                max_output=settings.MAX_OUTPUT_SIZE,
+                docker_image=docker_img,
+            )
             execution_time = time.time() - start_time
-            
-            # Truncate output if too large
-            output = result["output"][:CodeExecutor.MAX_OUTPUT_SIZE]
-            error = result["error"][:CodeExecutor.MAX_OUTPUT_SIZE]
-            
             return {
-                "output": output,
-                "error": error,
+                "output": result.get("output", ""),
+                "error": result.get("error", ""),
                 "execution_time": round(execution_time, 3),
-                "status": result["status"]
+                "status": result.get("status", "error"),
             }
-        
         except Exception as e:
             execution_time = time.time() - start_time
-            logger.error(f"Code execution failed: {str(e)}")
+            logger.error("Code execution failed: %s", e)
             return {
                 "output": "",
-                "error": f"Sandbox error: {str(e)}",
+                "error": f"Sandbox error: {e}",
                 "execution_time": round(execution_time, 3),
-                "status": "sandbox_error"
+                "status": "sandbox_error",
             }
-        
-        finally:
-            # Clean up temporary file
-            if temp_file and os.path.exists(temp_file):
-                try:
-                    os.unlink(temp_file)
-                    logger.info(f"Cleaned up temp file: {temp_file}")
-                except Exception as e:
-                    logger.warning(f"Could not delete temp file {temp_file}: {e}")
     
     @staticmethod
-    def _run_with_timeout(script_path: str) -> Dict[str, any]:
+    def _run_with_timeout(script_path: str, language: str = "python") -> Dict[str, any]:
         """
-        Run Python script with timeout protection.
-        Tries Docker first if available, falls back to local execution.
-        
-        Args:
-            script_path: Path to Python script to execute
-        
-        Returns:
-            Dict with output, error, and status
+        Run script with timeout protection.
+        Tries Docker first if available (Python only), falls back to local execution.
         """
-        # Try Docker execution first
-        if DOCKER_AVAILABLE:
+        # Try Docker execution first (Python only for now)
+        if DOCKER_AVAILABLE and language == "python":
             result = CodeExecutor._run_with_docker(script_path)
             if result is not None:
                 return result
             logger.warning("Docker execution failed, falling back to local execution")
         
-        # Fall back to local execution
-        return CodeExecutor._run_local(script_path)
-    
+        # Fall back to local execution via runner
+        language = _ALIASES.get(language, language)
+        runner = _RUNNERS.get(language, python_runner)
+        return runner.run(code="", stdin_text="", timeout=settings.EXECUTION_TIMEOUT)
+
     @staticmethod
-    def _run_local(script_path: str) -> Dict[str, any]:
+    def _run_local(script_path: str, language: str = "python", stdin_text: str = "") -> Dict[str, any]:
         """
-        Run Python script locally without Docker.
-        
-        Args:
-            script_path: Path to Python script to execute
-        
-        Returns:
-            Dict with output, error, and status
+        Low-level: run an already-written script via the appropriate runner.
+        Used by execute_test_cases.
         """
+        language = _ALIASES.get(language.lower(), language.lower())
+        runner = _RUNNERS.get(language, python_runner)
+        # Read the code back so we can pass it through the runner
         try:
-            # Create process without timeout parameter
-            process = subprocess.Popen(
-                [
-                    "python",
-                    script_path
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True
-            )
-            
-            # Use communicate with timeout
-            try:
-                stdout, stderr = process.communicate(timeout=CodeExecutor.EXECUTION_TIMEOUT)
-                status = "success" if process.returncode == 0 else "error"
-            except subprocess.TimeoutExpired:
-                # Process exceeded timeout - kill it
-                process.kill()
-                try:
-                    process.communicate(timeout=1)  # Give it 1 second to die
-                except subprocess.TimeoutExpired:
-                    process.terminate()  # Force kill
-                
-                return {
-                    "output": "",
-                    "error": f"Execution timeout exceeded ({CodeExecutor.EXECUTION_TIMEOUT}s)",
-                    "status": "timeout"
-                }
-            
-            return {
-                "output": stdout,
-                "error": stderr,
-                "status": status
-            }
+            with open(script_path) as f:
+                code = f.read()
+        except Exception:
+            code = ""
+        return runner.run(
+            code=code,
+            stdin_text=stdin_text,
+            timeout=settings.EXECUTION_TIMEOUT,
+            max_output=settings.MAX_OUTPUT_SIZE,
+        )
+
+    @staticmethod
+    def execute_test_cases(
+        code: str,
+        test_cases: list,
+        language: str = "python"
+    ) -> Dict[str, any]:
+        """
+        Run code once per test case (with stdin injection). Returns per-case results.
         
-        except Exception as e:
-            return {
-                "output": "",
-                "error": f"Execution error: {str(e)}",
-                "status": "error"
-            }
+        test_cases: [{"input": str, "expected_output": str}]
+        Returns: {"all_passed": bool, "results": [TestCaseResult-like dicts]}
+        """
+        results = []
+        all_passed = True
+        total_time = 0.0
+
+        lang_key = _ALIASES.get(language.lower(), language.lower())
+        runner = _RUNNERS.get(lang_key, python_runner)
+
+        for tc in test_cases:
+            stdin_text = tc.get("input", "")
+            expected = (tc.get("expected_output") or "").strip()
+
+            t0 = time.time()
+            run_result = runner.run(
+                code=code,
+                stdin_text=stdin_text,
+                timeout=settings.EXECUTION_TIMEOUT,
+                max_output=settings.MAX_OUTPUT_SIZE,
+            )
+            run_result["execution_time"] = round(time.time() - t0, 3)
+
+            actual = (run_result.get("output") or "").strip()
+            case_passed = actual == expected and run_result.get("status") == "success"
+            if not case_passed:
+                all_passed = False
+
+            exec_time = run_result.get("execution_time", 0.0) or 0.0
+            total_time += exec_time
+
+            results.append({
+                "input": stdin_text,
+                "expected": expected,
+                "actual": actual,
+                "passed": case_passed,
+                "execution_time": round(exec_time, 3),
+                "error": run_result.get("error", ""),
+            })
+
+        return {
+            "all_passed": all_passed,
+            "results": results,
+            "total_execution_time": round(total_time, 3),
+        }
     
     @staticmethod
     def _run_with_docker(script_path: str) -> Optional[Dict[str, any]]:
@@ -229,7 +249,7 @@ class CodeExecutor:
                 "run",
                 "--rm",  # Remove container after execution
                 "-v", f"{temp_dir}:/code",  # Mount temp directory
-                "--memory", "128m",  # Memory limit
+                "--memory", f"{settings.MEMORY_LIMIT_MB}m",  # Memory limit
                 "--cpus", "1",  # CPU limit
                 "--network", "none",  # No network access
                 f"{DOCKER_IMAGE}",
@@ -248,8 +268,8 @@ class CodeExecutor:
             )
             
             try:
-                stdout, stderr = process.communicate(timeout=CodeExecutor.EXECUTION_TIMEOUT)
-                
+                stdout, stderr = process.communicate(timeout=settings.EXECUTION_TIMEOUT)
+
                 # Check if Docker daemon was running (before returning any result)
                 if "failed to connect to the docker API" in stderr.lower() or \
                    "cannot connect to the docker daemon" in stderr.lower() or \
@@ -274,11 +294,11 @@ class CodeExecutor:
                     process.communicate(timeout=1)
                 except subprocess.TimeoutExpired:
                     process.terminate()
-                
+
                 logger.warning("Docker execution timeout")
                 return {
                     "output": "",
-                    "error": f"Execution timeout exceeded ({CodeExecutor.EXECUTION_TIMEOUT}s)",
+                    "error": f"Execution timeout exceeded ({settings.EXECUTION_TIMEOUT}s)",
                     "status": "timeout"
                 }
         

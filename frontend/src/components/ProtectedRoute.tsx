@@ -8,7 +8,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { VortLoader } from './VortLoader';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -27,7 +27,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-dark-950 flex items-center justify-center">
-        <Loader2 className="animate-spin text-primary-500" size={48} />
+        <VortLoader size="lg" />
       </div>
     );
   }

@@ -3,6 +3,8 @@ User Service - Business logic for user operations
 """
 
 from typing import Optional
+from datetime import datetime, timedelta
+import secrets
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.user import UserCreate
@@ -128,8 +130,83 @@ class UserService:
         Returns:
             Updated User object
         """
-        # For now, we don't have extended profile fields in the User model
-        # This is a placeholder for future profile extension
+        allowed_fields = {
+            'username', 'email', 'full_name', 'phone', 'location',
+            'occupation', 'company', 'bio', 'website',
+            'github', 'linkedin', 'gmail_contact', 'avatar_url',
+        }
+        for field, value in profile_data.items():
+            if field in allowed_fields and hasattr(user, field):
+                setattr(user, field, value)
         self.db.commit()
         self.db.refresh(user)
         return user
+
+    # ── Streak & XP ─────────────────────────────────────────────────────────
+
+    def update_streak_and_xp(self, user: User, xp_gain: int = 0) -> User:
+        """Update daily streak and award XP. Call after a correct submission."""
+        from datetime import date
+        today = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        last = user.last_active_date
+        yesterday = today - timedelta(days=1)
+
+        if last is None:
+            user.current_streak = 1
+        elif last >= today:
+            # Already active today — no streak change
+            pass
+        elif last >= yesterday:
+            # Was active yesterday — extend streak
+            user.current_streak = (user.current_streak or 0) + 1
+        else:
+            # Gap longer than one day — reset
+            user.current_streak = 1
+
+        if user.current_streak > (user.longest_streak or 0):
+            user.longest_streak = user.current_streak
+
+        user.last_active_date = today
+        user.total_xp = (user.total_xp or 0) + xp_gain
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def award_xp(self, user: User, amount: int) -> User:
+        """Award XP without touching streak."""
+        user.total_xp = (user.total_xp or 0) + amount
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    # ── Password reset ───────────────────────────────────────────────────────
+
+    def create_reset_token(self, email: str) -> Optional[str]:
+        """
+        Generate a reset token for the given email.
+        Returns the token string (caller logs/emails it), or None if email not found.
+        """
+        user = self.get_by_email(email)
+        if not user or not user.is_active:
+            return None
+        token = secrets.token_urlsafe(32)
+        user.reset_token = token
+        user.reset_token_expires = datetime.utcnow() + timedelta(hours=2)
+        self.db.commit()
+        return token
+
+    def reset_password_with_token(self, token: str, new_password: str) -> bool:
+        """
+        Validate token and set new password.
+        Returns True on success, False if token is invalid or expired.
+        """
+        user = self.db.query(User).filter(User.reset_token == token).first()
+        if not user:
+            return False
+        if not user.reset_token_expires or user.reset_token_expires < datetime.utcnow():
+            return False
+        user.hashed_password = get_password_hash(new_password)
+        user.reset_token = None
+        user.reset_token_expires = None
+        self.db.commit()
+        return True

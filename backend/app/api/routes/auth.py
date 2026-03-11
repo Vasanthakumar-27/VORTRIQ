@@ -2,16 +2,21 @@
 Authentication Routes - Register, Login, and User Profile endpoints
 """
 
+import os
+import uuid
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas.user import UserCreate, UserResponse, Token, ProfileUpdate, ChangePassword
+from app.schemas.user import UserCreate, UserResponse, Token, ProfileUpdate, ChangePassword, ForgotPassword, ResetPassword
 from app.services.user import UserService
 from app.core.security import create_access_token
 from app.api.deps import get_current_active_user
 from app.models.user import User
+from app.logging_config import auth_logger
+
+UPLOADS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "uploads", "avatars")
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -52,6 +57,7 @@ async def register(
     
     # Create user
     user = user_service.create(user_data)
+    auth_logger.info("New user registered: id=%s username=%s", user.id, user.username)
     return user
 
 
@@ -79,21 +85,23 @@ async def login(
     user = user_service.authenticate(form_data.username, form_data.password)
     
     if not user:
+        auth_logger.warning("Failed login attempt for email=%s", form_data.username)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     if not user_service.is_active(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Account is inactive"
         )
-    
+
     # Create access token
     access_token = create_access_token(subject=user.id)
-    
+    auth_logger.info("User logged in: id=%s username=%s", user.id, user.username)
+
     return Token(access_token=access_token, token_type="bearer")
 
 
@@ -198,4 +206,95 @@ async def change_password(
         )
     
     return {"message": "Password changed successfully"}
+
+
+@router.post(
+    "/avatar",
+    summary="Upload Avatar",
+    description="Upload a profile picture (JPEG/PNG, max 5 MB).",
+)
+async def upload_avatar(
+    file: Annotated[UploadFile, File(description="Image file (JPEG or PNG)")],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Upload and save the user's avatar image."""
+    ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+    MAX_SIZE = 5 * 1024 * 1024  # 5 MB
+
+    if file.content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only JPEG, PNG, WebP, or GIF images are allowed",
+        )
+
+    contents = await file.read()
+    if len(contents) > MAX_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image must be smaller than 5 MB",
+        )
+
+    os.makedirs(UPLOADS_DIR, exist_ok=True)
+    ext = (file.filename or "avatar").rsplit(".", 1)[-1].lower()
+    filename = f"{current_user.id}_{uuid.uuid4().hex[:8]}.{ext}"
+    save_path = os.path.join(UPLOADS_DIR, filename)
+
+    with open(save_path, "wb") as f:
+        f.write(contents)
+
+    avatar_url = f"/uploads/avatars/{filename}"
+    user_service = UserService(db)
+    user_service.update_profile(current_user, {"avatar_url": avatar_url})
+    auth_logger.info("Avatar uploaded: user_id=%s filename=%s", current_user.id, filename)
+    return {"avatar_url": avatar_url}
+
+
+@router.post(
+    "/forgot-password",
+    summary="Request Password Reset",
+    description="Generate a reset token for the given email address.",
+)
+async def forgot_password(
+    body: ForgotPassword,
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """
+    Request a password reset token.
+
+    In production this would send an email; here we return the token directly
+    so developers can test the flow without an email provider configured.
+    The token expires in 2 hours.
+    """
+    user_service = UserService(db)
+    token = user_service.create_reset_token(body.email)
+    # Always return 200 to avoid leaking which emails are registered
+    if token:
+        auth_logger.info("Password reset requested for email=%s", body.email)
+    return {
+        "message": "If that email is registered you will receive reset instructions.",
+        # Token exposed for dev environments; production should remove this field
+        "reset_token": token,
+    }
+
+
+@router.post(
+    "/reset-password",
+    summary="Reset Password",
+    description="Set a new password using a valid reset token.",
+)
+async def reset_password(
+    body: ResetPassword,
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Reset password using a token received from /forgot-password."""
+    user_service = UserService(db)
+    success = user_service.reset_password_with_token(body.token, body.new_password)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset token",
+        )
+    auth_logger.info("Password successfully reset via token")
+    return {"message": "Password reset successfully. Please log in with your new password."}
 

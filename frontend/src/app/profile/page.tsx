@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { ChangePasswordModal, UploadDetailsModal } from '@/components';
+import { ChangePasswordModal, UploadDetailsModal, VortLoader } from '@/components';
+import { profileApi } from '@/lib/api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,7 +20,6 @@ import {
   Lock,
   Upload,
   Save,
-  Loader2,
   Edit3,
   Camera,
   MapPin,
@@ -38,6 +38,9 @@ import * as Tabs from '@radix-ui/react-tabs';
 const profileSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 characters'),
   email: z.string().email('Please enter a valid email'),
+  github: z.string().max(100).optional().or(z.literal('')),
+  linkedin: z.string().max(200).optional().or(z.literal('')),
+  gmail_contact: z.string().email('Enter a valid email or leave blank').optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -60,6 +63,9 @@ export default function ProfilePage() {
     defaultValues: {
       username: user?.username || '',
       email: user?.email || '',
+      github: user?.github || '',
+      linkedin: user?.linkedin || '',
+      gmail_contact: user?.gmail_contact || '',
     },
   });
 
@@ -74,6 +80,9 @@ export default function ProfilePage() {
       reset({
         username: user.username,
         email: user.email,
+        github: user.github || '',
+        linkedin: user.linkedin || '',
+        gmail_contact: user.gmail_contact || '',
       });
     }
   }, [user, reset]);
@@ -81,8 +90,11 @@ export default function ProfilePage() {
   const onSubmit = async (data: ProfileFormData) => {
     setIsSaving(true);
     try {
-      // API call would go here
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await profileApi.updateProfile({
+        github: data.github || undefined,
+        linkedin: data.linkedin || undefined,
+        gmail_contact: data.gmail_contact || undefined,
+      });
       toast.success('Profile updated successfully!');
       setIsEditing(false);
       await refreshUser();
@@ -97,6 +109,9 @@ export default function ProfilePage() {
     reset({
       username: user?.username || '',
       email: user?.email || '',
+      github: user?.github || '',
+      linkedin: user?.linkedin || '',
+      gmail_contact: user?.gmail_contact || '',
     });
     setIsEditing(false);
   };
@@ -105,7 +120,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-dark-950 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="animate-spin text-primary-500" size={48} />
+          <VortLoader size="lg" />
           <p className="text-beige-400 animate-pulse">Loading profile...</p>
         </div>
       </div>
@@ -321,7 +336,7 @@ export default function ProfilePage() {
                       >
                         {isSaving ? (
                           <>
-                            <Loader2 className="animate-spin" size={16} />
+                            <VortLoader size="sm" />
                             Saving...
                           </>
                         ) : (
@@ -405,6 +420,122 @@ export default function ProfilePage() {
                     </p>
                   </div>
                 </div>
+              </div>
+
+              {/* Social Links Card */}
+              <div className="card">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-bold text-beige-100">Social Links</h3>
+                  {!isEditing ? (
+                    <button
+                      onClick={() => setIsEditing(true)}
+                      className="btn-ghost flex items-center gap-2 text-sm"
+                    >
+                      <Edit3 size={14} />
+                      Edit
+                    </button>
+                  ) : null}
+                </div>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid sm:grid-cols-1 gap-5">
+                    <div>
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
+                        GitHub Username
+                      </label>
+                      <div className="relative">
+                        <Github className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
+                        <input
+                          type="text"
+                          placeholder="e.g. octocat"
+                          {...register('github')}
+                          disabled={!isEditing}
+                          className="input-primary w-full pl-10 disabled:opacity-60 disabled:cursor-not-allowed"
+                        />
+                      </div>
+                      {errors.github && (
+                        <p className="text-red-400 text-sm mt-1 flex items-center gap-1">
+                          <AlertCircle size={14} />
+                          {errors.github.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
+                        LinkedIn Profile URL
+                      </label>
+                      <div className="relative">
+                        <Linkedin className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
+                        <input
+                          type="text"
+                          placeholder="e.g. linkedin.com/in/yourname"
+                          {...register('linkedin')}
+                          disabled={!isEditing}
+                          className="input-primary w-full pl-10 disabled:opacity-60 disabled:cursor-not-allowed"
+                        />
+                      </div>
+                      {errors.linkedin && (
+                        <p className="text-red-400 text-sm mt-1 flex items-center gap-1">
+                          <AlertCircle size={14} />
+                          {errors.linkedin.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-beige-200 text-sm font-medium mb-2">
+                        Contact Email (Gmail)
+                      </label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-400" size={18} />
+                        <input
+                          type="email"
+                          placeholder="e.g. you@gmail.com"
+                          {...register('gmail_contact')}
+                          disabled={!isEditing}
+                          className="input-primary w-full pl-10 disabled:opacity-60 disabled:cursor-not-allowed"
+                        />
+                      </div>
+                      {errors.gmail_contact && (
+                        <p className="text-red-400 text-sm mt-1 flex items-center gap-1">
+                          <AlertCircle size={14} />
+                          {errors.gmail_contact.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isEditing && (
+                    <div className="flex gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={handleCancelEdit}
+                        className="btn-ghost"
+                        disabled={isSaving}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="btn-primary flex items-center gap-2"
+                        disabled={isSaving || !isDirty}
+                      >
+                        {isSaving ? (
+                          <>
+                            <VortLoader size="sm" />
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <Save size={16} />
+                            Save Changes
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </form>
               </div>
             </motion.div>
           </Tabs.Content>

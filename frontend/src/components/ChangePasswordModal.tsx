@@ -3,7 +3,8 @@
 import * as React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Lock, Eye, EyeOff, Loader2, Check, AlertCircle } from 'lucide-react';
+import { X, Lock, Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
+import { VortLoader } from './VortLoader';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -248,7 +249,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                       >
                         {isSubmitting ? (
                           <>
-                            <Loader2 className="animate-spin" size={18} />
+                            <VortLoader size="sm" />
                             Updating...
                           </>
                         ) : (
