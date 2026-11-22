@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { VortLoader } from '@/components/VortLoader';
 import { TestCaseResult } from '@/types';
+import { IconScenario, IconBugType, IconHint, IconExpectedOutput, IconExplanation } from '@/components/VortIcons';
 
 interface ExecutionResult {
   output: string;
@@ -272,7 +273,10 @@ export function CodeEditorContent() {
               </div>
               <div className="text-sm text-gray-300 space-y-2">
                 <div>
-                  <p className="text-gray-400 text-xs mb-1">DESCRIPTION</p>
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <IconScenario size={16} />
+                    <span className="text-xs font-semibold tracking-widest text-slate-400">SCENARIO</span>
+                  </div>
                   <p>{scenario.description}</p>
                 </div>
               </div>
@@ -280,9 +284,14 @@ export function CodeEditorContent() {
 
             <div className="card">
               <h3 className="text-sm font-bold text-beige-100 mb-3">CHALLENGE INFO</h3>
-              <div className="text-xs text-gray-300">
-                <p className="mb-2"><strong>Bug Type:</strong> {scenario.bug_type}</p>
-                {scenario.time_limit && <p><strong>Time Limit:</strong> {scenario.time_limit} minutes</p>}
+              <div className="text-xs text-gray-300 space-y-2">
+                <div className="flex items-center gap-2">
+                  <IconBugType size={16} />
+                  <span className="font-mono" style={{ color: '#fb923c' }}>{scenario.bug_type}</span>
+                </div>
+                {scenario.time_limit && (
+                  <p><strong>Time Limit:</strong> {scenario.time_limit} minutes</p>
+                )}
               </div>
             </div>
 
@@ -292,7 +301,7 @@ export function CodeEditorContent() {
                   onClick={() => setShowHint(!showHint)}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20 transition text-sm font-semibold mb-3"
                 >
-                  <Lightbulb size={16} />
+                  <IconHint size={16} />
                   {showHint ? 'Hide' : 'Show'} Hint ({hintsUsedCount} used)
                 </button>
                 {showHint && (
@@ -302,7 +311,22 @@ export function CodeEditorContent() {
                 )}
               </div>
             )}
-          </div>
+            {submitResult?.passed && scenario.explanation && (
+              <div className="card" style={{ borderColor: 'rgba(59,130,246,0.25)', background: 'rgba(59,130,246,0.06)' }}>
+                <div className="flex items-center gap-2 mb-3">
+                  <IconExplanation size={18} />
+                  <h3 className="text-sm font-bold" style={{ color: '#93c5fd' }}>Explanation</h3>
+                </div>
+                <p className="text-sm" style={{ color: 'rgba(229,231,235,0.8)' }}>{scenario.explanation}</p>
+              </div>
+            )}
+
+            {submitResult?.passed && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(20,184,166,0.08)', border: '1px solid rgba(45,212,191,0.2)' }}>
+                <IconExpectedOutput size={16} />
+                <span className="text-xs font-semibold" style={{ color: '#2dd4bf' }}>Output Verified ✓</span>
+              </div>
+            )}          </div>
 
           <div className="lg:col-span-2 space-y-4">
             <div className="card p-0 overflow-hidden">

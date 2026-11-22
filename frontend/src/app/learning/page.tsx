@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { progressApi, scenarioApi } from '@/lib/api';
 import { ScenarioListItem, UserProgressStats, DifficultyLevel } from '@/types';
 import VariableProximity from '@/components/VariableProximity';
+import { IconBugType, IconHint } from '@/components/VortIcons';
 import {
   BookOpen,
   CheckCircle2,
@@ -328,7 +329,7 @@ export default function LearningPage() {
 
                   {/* Bug type label */}
                   <div className="flex items-center gap-1.5">
-                    <Bug size={12} className="text-secondary-400" />
+                    <IconBugType size={14} />
                     <span className="text-xs font-mono text-secondary-400">
                       {scenario.bug_type}
                     </span>
@@ -347,7 +348,7 @@ export default function LearningPage() {
                   {/* Hint availability indicator */}
                   {scenario.hint && (
                     <div className="flex items-center gap-1.5 text-xs text-yellow-400/60">
-                      <Lightbulb size={12} />
+                      <IconHint size={13} />
                       <span>Hint available</span>
                     </div>
                   )}

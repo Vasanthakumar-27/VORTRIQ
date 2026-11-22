@@ -39,10 +39,16 @@ FILES = {
     "learning":  os.path.join(SCRIPT_DIR, "content", "learning_questions.json"),
     "practice":  os.path.join(SCRIPT_DIR, "content", "practice_questions.json"),
     "challenge": os.path.join(SCRIPT_DIR, "content", "challenge_questions.json"),
+    "medium_advanced": os.path.join(SCRIPT_DIR, "content", "medium_advanced_questions.json"),
+    "engineering_challenges": os.path.join(SCRIPT_DIR, "content", "engineering_challenges.json"),
 }
 
-MODE_MAP        = {"learning": None, "practice": None, "challenge": None}  # filled below
-DIFFICULTY_MAP  = {"beginner": None, "intermediate": None, "advanced": None}
+MODE_MAP        = {"learning": None, "practice": None, "challenge": None, "medium_advanced": None, "engineering_challenges": None}  # filled below
+DIFFICULTY_MAP  = {
+    "beginner": None, "intermediate": None, "advanced": None,
+    # aliases used by challenge_questions.json
+    "easy": None, "medium": None, "hard": None,
+}
 
 
 def load_enums():
@@ -51,9 +57,15 @@ def load_enums():
     MODE_MAP["learning"]      = ScenarioMode.learning
     MODE_MAP["practice"]      = ScenarioMode.practice
     MODE_MAP["challenge"]     = ScenarioMode.challenge
-    DIFFICULTY_MAP["beginner"]     = DifficultyLevel.beginner
-    DIFFICULTY_MAP["intermediate"] = DifficultyLevel.intermediate
-    DIFFICULTY_MAP["advanced"]     = DifficultyLevel.advanced
+    MODE_MAP["medium_advanced"] = ScenarioMode.challenge  # medium/advanced → challenge mode
+    MODE_MAP["engineering_challenges"] = ScenarioMode.challenge
+    DIFFICULTY_MAP["beginner"]      = DifficultyLevel.beginner
+    DIFFICULTY_MAP["intermediate"]  = DifficultyLevel.intermediate
+    DIFFICULTY_MAP["advanced"]      = DifficultyLevel.advanced
+    # aliases
+    DIFFICULTY_MAP["easy"]   = DifficultyLevel.beginner
+    DIFFICULTY_MAP["medium"] = DifficultyLevel.intermediate
+    DIFFICULTY_MAP["hard"]   = DifficultyLevel.advanced
 
 
 def import_questions():
@@ -69,7 +81,7 @@ def import_questions():
         if not os.path.exists(filepath):
             print(f"[SKIP] File not found: {filepath}")
             continue
-        with open(filepath, "r", encoding="utf-8") as f:
+        with open(filepath, "r", encoding="utf-8-sig") as f:
             questions = json.load(f)
         print(f"[INFO] Loaded {len(questions)} questions from {os.path.basename(filepath)}")
         for q in questions:
@@ -100,7 +112,7 @@ def import_questions():
             if existing:
                 # Update fields in case the JSON was edited
                 existing.description    = q.get("description", existing.description)
-                existing.buggy_code     = q.get("buggy_code", existing.buggy_code)
+                existing.buggy_code     = q.get("buggy_code") or q.get("starter_code", existing.buggy_code)
                 existing.expected_output = q.get("expected_output", existing.expected_output)
                 existing.hint           = q.get("hint", existing.hint)
                 existing.explanation    = q.get("explanation", existing.explanation)
@@ -115,7 +127,7 @@ def import_questions():
                 db.add(Scenario(
                     title           = q["title"],
                     description     = q.get("description", ""),
-                    buggy_code      = q.get("buggy_code", ""),
+                    buggy_code      = q.get("buggy_code") or q.get("starter_code", ""),
                     expected_output = q.get("expected_output", ""),
                     hint            = q.get("hint"),
                     explanation     = q.get("explanation"),

@@ -77,6 +77,8 @@ export interface ScenarioListItem {
   difficulty: DifficultyLevel;
   order_index: number;
   hint?: string | null;
+  language?: string | null;
+  languages_enabled?: string | string[] | null;
 }
 
 /** Full detail sent to the editor */
