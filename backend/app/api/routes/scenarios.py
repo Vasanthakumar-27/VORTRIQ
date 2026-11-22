@@ -32,20 +32,26 @@ progress_router = APIRouter(prefix="/progress", tags=["progress"])
 @router.get("", response_model=ScenarioListResponse)
 def list_scenarios(
     mode: Optional[ScenarioMode] = None,
+    language: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Return all active scenarios, optionally filtered by mode."""
+    """Return all active scenarios, optionally filtered by mode and/or language.
+    
+    Query parameters:
+    - mode: Filter by mode (learning, practice, challenge)
+    - language: Filter by programming language (python, javascript, java, cpp)
+    """
+    from app.models.scenario import Scenario
+    q = db.query(Scenario).filter(Scenario.is_active.is_(True))
+    
     if mode:
-        scenarios = scenario_service.get_scenarios_by_mode(db, mode)
-    else:
-        from app.models.scenario import Scenario
-        scenarios = (
-            db.query(Scenario)
-            .filter(Scenario.is_active.is_(True))
-            .order_by(Scenario.order_index)
-            .all()
-        )
+        q = q.filter(Scenario.mode == mode)
+    
+    if language:
+        q = q.filter(Scenario.language == language)
+    
+    scenarios = q.order_by(Scenario.order_index).all()
     return {"scenarios": scenarios, "total": len(scenarios)}
 
 

@@ -41,9 +41,10 @@ FILES = {
     "challenge": os.path.join(SCRIPT_DIR, "content", "challenge_questions.json"),
     "medium_advanced": os.path.join(SCRIPT_DIR, "content", "medium_advanced_questions.json"),
     "engineering_challenges": os.path.join(SCRIPT_DIR, "content", "engineering_challenges.json"),
+    "medium_engineering_challenges": os.path.join(SCRIPT_DIR, "content", "medium_engineering_challenges.json"),
 }
 
-MODE_MAP        = {"learning": None, "practice": None, "challenge": None, "medium_advanced": None, "engineering_challenges": None}  # filled below
+MODE_MAP        = {"learning": None, "practice": None, "challenge": None, "medium_advanced": None, "engineering_challenges": None, "medium_engineering_challenges": None}  # filled below
 DIFFICULTY_MAP  = {
     "beginner": None, "intermediate": None, "advanced": None,
     # aliases used by challenge_questions.json
@@ -59,6 +60,7 @@ def load_enums():
     MODE_MAP["challenge"]     = ScenarioMode.challenge
     MODE_MAP["medium_advanced"] = ScenarioMode.challenge  # medium/advanced → challenge mode
     MODE_MAP["engineering_challenges"] = ScenarioMode.challenge
+    MODE_MAP["medium_engineering_challenges"] = ScenarioMode.challenge
     DIFFICULTY_MAP["beginner"]      = DifficultyLevel.beginner
     DIFFICULTY_MAP["intermediate"]  = DifficultyLevel.intermediate
     DIFFICULTY_MAP["advanced"]      = DifficultyLevel.advanced

@@ -5,7 +5,7 @@ Requires is_admin=True on the authenticated user.
 
 from datetime import datetime, timedelta
 from typing import Annotated, List, Optional, Any, Dict
-from fastapi import APIRouter, Depends, HTTPException, status, Body
+from fastapi import APIRouter, Depends, HTTPException, status, Body, UploadFile, File
 from pydantic import BaseModel
 from sqlalchemy import func, Integer, cast
 from sqlalchemy.orm import Session
@@ -18,6 +18,7 @@ from app.models.project import ProjectChallenge, ProjectSubmission
 from app.schemas.scenario import ScenarioCreate, ScenarioUpdate, ScenarioAdminDetail
 from app.schemas.project import ProjectChallengeCreate, ProjectChallengeUpdate, ProjectChallengeDetail
 from app.services.scenario import invalidate_scenario_cache
+from app.services.scenario_import import import_scenarios_from_json
 
 
 # ── Response schemas (inline to avoid extra file) ─────────────────────────────
@@ -56,6 +57,14 @@ class AdminAnalytics(BaseModel):
 
 class ImportResult(BaseModel):
     imported: int
+    errors: List[str]
+
+
+class ScenarioImportResult(BaseModel):
+    """Result of importing scenarios from JSON."""
+    added: int
+    updated: int
+    skipped: int
     errors: List[str]
 
 
@@ -149,6 +158,66 @@ def admin_delete_scenario(
     scenario.is_active = False
     db.commit()
     invalidate_scenario_cache()
+
+
+@router.post("/import-scenarios", response_model=ScenarioImportResult)
+async def admin_import_scenarios_upload(
+    file: UploadFile = File(...),
+    admin: Annotated[User, Depends(require_admin)] = None,
+    db: Annotated[Session, Depends(get_db)] = None,
+):
+    """
+    Upload and import scenarios from a JSON file.
+    
+    File should be JSON array of scenario objects with format:
+    [
+      {
+        "title": "Fix divide by zero",
+        "description": "Debug this function",
+        "buggy_code": "def f(): return 1/0",
+        "expected_output": "Should not crash",
+        "hint": "Check for zero",
+        "explanation": "Validate input",
+        "bug_type": "ZeroDivisionError",
+        "mode": "learning",        // learning | practice | challenge
+        "difficulty": "beginner",  // beginner | intermediate | advanced
+        "language": "python",      // python | javascript | java | cpp
+        "order_index": 1,
+        "scenario_type": "debugging",
+        "time_limit": null
+      }
+    ]
+    
+    Returns:
+    - added: Number of new scenarios created
+    - updated: Number of existing scenarios updated
+    - skipped: Number of scenarios skipped due to errors
+    - errors: List of error messages
+    """
+    try:
+        # Read file content
+        contents = await file.read()
+        json_str = contents.decode('utf-8')
+        
+        # Import scenarios using the service
+        added, updated, skipped, errors = import_scenarios_from_json(json_str, db)
+        
+        return ScenarioImportResult(
+            added=added,
+            updated=updated,
+            skipped=skipped,
+            errors=errors,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid import data: {str(e)}"
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Import failed: {str(e)}"
+        )
 
 
 @router.post("/users/{user_id}/toggle-admin", response_model=dict)

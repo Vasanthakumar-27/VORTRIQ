@@ -186,8 +186,10 @@ export const profileApi = {
 // ── Scenario API ───────────────────────────────────────────────────────────
 
 export const scenarioApi = {
-  list: async (mode?: string): Promise<ScenarioListResponse> => {
-    const params = mode ? { mode } : {};
+  list: async (mode?: string, language?: string): Promise<ScenarioListResponse> => {
+    const params: Record<string, string> = {};
+    if (mode) params.mode = mode;
+    if (language) params.language = language;
     const response = await apiClient.get<ScenarioListResponse>('/api/v1/scenarios', { params });
     return response.data;
   },
@@ -344,6 +346,22 @@ export const adminApi = {
     return response.data;
   },
 
+  // Import scenarios from JSON file
+  importScenariosFromFile: async (file: File): Promise<{ added: number; updated: number; skipped: number; errors: string[] }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post<{ added: number; updated: number; skipped: number; errors: string[] }>(
+      '/api/v1/admin/import-scenarios',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
   // Project challenge CRUD
   listProjects: async (): Promise<ProjectChallengeDetail[]> => {
     const response = await apiClient.get<ProjectChallengeDetail[]>('/api/v1/admin/projects');
@@ -368,8 +386,10 @@ export const adminApi = {
 // ── Projects API ───────────────────────────────────────────────────────────
 
 export const projectsApi = {
-  list: async (difficulty?: string): Promise<ProjectChallengeListItem[]> => {
-    const params = difficulty ? { difficulty } : {};
+  list: async (difficulty?: string, language?: string): Promise<ProjectChallengeListItem[]> => {
+    const params: Record<string, string> = {};
+    if (difficulty) params.difficulty = difficulty;
+    if (language) params.language = language;
     const response = await apiClient.get<ProjectChallengeListItem[]>('/api/v1/projects', { params });
     return response.data;
   },

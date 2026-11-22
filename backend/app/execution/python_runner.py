@@ -26,7 +26,7 @@ def run(
     docker_image: str = "",
 ) -> dict:
     """
-    Execute Python code.
+    Execute Python code with truncation tracking.
 
     Parameters
     ----------
@@ -39,7 +39,13 @@ def run(
 
     Returns
     -------
-    dict with keys: output, error, status
+    dict with keys: 
+        - output: Truncated stdout
+        - error: Truncated stderr
+        - status: success, error, timeout, or sandbox_error
+        - was_truncated: bool (whether output was truncated)
+        - truncation_warning: str or None (warning message if truncated)
+        - original_output_size: int or None (actual output size)
     """
     temp_file = None
     try:
@@ -54,13 +60,43 @@ def run(
         else:
             result = _run_local(temp_file, stdin_text, timeout)
 
+        # ✅ NEW: Track original sizes before truncation
+        original_output_len = len(result.get("output") or "")
+        original_error_len = len(result.get("error") or "")
+        
+        # Truncate output
         result["output"] = (result.get("output") or "")[:max_output]
         result["error"] = (result.get("error") or "")[:max_output]
+        
+        # ✅ NEW: Add truncation tracking
+        was_truncated = (original_output_len > max_output or 
+                        original_error_len > max_output)
+        result["was_truncated"] = was_truncated
+        
+        if was_truncated:
+            result["truncation_warning"] = (
+                f"⚠️ Output exceeded {max_output} characters and was truncated. "
+                f"Actual stdout: {original_output_len} chars, "
+                f"Actual stderr: {original_error_len} chars. "
+                f"(This may affect test results if hidden lines contained critical output)"
+            )
+            result["original_output_size"] = max(original_output_len, original_error_len)
+        else:
+            result["truncation_warning"] = None
+            result["original_output_size"] = None
+        
         return result
 
     except Exception as exc:
         logger.exception("python_runner: unexpected error")
-        return {"output": "", "error": f"Sandbox error: {exc}", "status": "sandbox_error"}
+        return {
+            "output": "", 
+            "error": f"Sandbox error: {exc}", 
+            "status": "sandbox_error",
+            "was_truncated": False,
+            "truncation_warning": None,
+            "original_output_size": None,
+        }
     finally:
         _cleanup(temp_file)
 

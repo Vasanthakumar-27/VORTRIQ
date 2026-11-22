@@ -25,6 +25,7 @@ from app.middleware.error_handlers import (
     rate_limit_handler,
     generic_exception_handler,
 )
+from app.cache import initialize_redis_client, initialize_cache_service
 from app.api.routes.auth import router as auth_router
 from app.api.routes.execution import router as execution_router
 from app.api.routes.scenarios import router as scenarios_router, progress_router
@@ -33,6 +34,9 @@ from app.api.routes.achievements import router as achievements_router
 from app.api.routes.admin import router as admin_router
 from app.api.routes.projects import router as projects_router
 from app.api.routes.feedback import router as feedback_router
+from app.api.routes.learning_paths import router as learning_paths_router
+from app.api.routes.progress import router as progress_advanced_router
+from app.api.routes.leaderboards import router as leaderboards_router
 from app.seed_scenarios import seed as seed_scenarios
 from app.services.achievement_service import seed_achievements
 from app.seed_admin import seed_admin
@@ -45,103 +49,59 @@ setup_logging(log_dir="logs")
 async def lifespan(app: FastAPI):
     """
     Application lifespan handler.
-    Creates database tables on startup.
+    Creates database tables and runs migrations on startup.
+    Initializes caching layer (Redis with fallback to in-process).
+    
+    ⚠️ IMPORTANT: All schema migrations are now managed by Alembic.
+    Run 'alembic upgrade head' before starting the server in production!
     """
     system_logger.info("VORTRIQ starting up — environment=%s", settings.APP_ENVIRONMENT)
-    # Create tables on startup
+    
+    # ── Initialize Redis cache (with fallback to in-process) ───────────────
+    redis_client = initialize_redis_client(
+        host=settings.REDIS_HOST,
+        port=settings.REDIS_PORT,
+        db=settings.REDIS_DB,
+        password=settings.REDIS_PASSWORD or None,
+    )
+    
+    # Initialize cache service
+    cache_service = initialize_cache_service(redis_client)
+    system_logger.info(f"✓ Cache initialized (backend: {'Redis' if redis_client.is_available else 'in-process'})")
+    
+    # ── Create base tables from ORM models ──────────────────────────────────
+    # This creates new tables, but does NOT modify existing schema.
+    # For schema changes (ALTER TABLE), use Alembic migrations!
     Base.metadata.create_all(bind=engine)
-    # Soft migration: add hints_used column to existing DBs that predate the column
-    with engine.connect() as conn:
-        try:
-            conn.execute(text("ALTER TABLE user_progress ADD COLUMN hints_used INTEGER DEFAULT 0"))
-            conn.commit()
-        except Exception:
-            pass  # Column already exists — safe to ignore
-        # Soft migration: social profile columns on users table
-        for col_def in [
-            "github VARCHAR(100)",
-            "linkedin VARCHAR(200)",
-            "gmail_contact VARCHAR(255)",
-            "full_name VARCHAR(100)",
-            "phone VARCHAR(20)",
-            "location VARCHAR(100)",
-            "occupation VARCHAR(100)",
-            "company VARCHAR(100)",
-            "bio VARCHAR(500)",
-            "website VARCHAR(200)",
-            "avatar_url VARCHAR(500)",
-        ]:
-            try:
-                conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_def}"))
-                conn.commit()
-            except Exception:
-                pass  # Column already exists
-        # Soft migration: scenario_type and time_limit on scenarios table
-        for col_def in [
-            "scenario_type VARCHAR(50)",
-            "time_limit INTEGER",
-        ]:
-            try:
-                conn.execute(text(f"ALTER TABLE scenarios ADD COLUMN {col_def}"))
-                conn.commit()
-            except Exception:
-                pass  # Column already exists
-        # Soft migration: time_taken on user_progress table
-        try:
-            conn.execute(text("ALTER TABLE user_progress ADD COLUMN time_taken FLOAT"))
-            conn.commit()
-        except Exception:
-            pass  # Column already exists
-        # Soft migration: score on user_progress table
-        try:
-            conn.execute(text("ALTER TABLE user_progress ADD COLUMN score FLOAT"))
-            conn.commit()
-        except Exception:
-            pass  # Column already exists
-        # Soft migration: gamification columns on users table
-        for col_def in [
-            "current_streak INTEGER DEFAULT 0",
-            "longest_streak INTEGER DEFAULT 0",
-            "last_active_date DATETIME",
-            "total_xp INTEGER DEFAULT 0",
-            "is_admin BOOLEAN DEFAULT 0",
-            "reset_token VARCHAR(64)",
-            "reset_token_expires DATETIME",
-        ]:
-            try:
-                conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_def}"))
-                conn.commit()
-            except Exception:
-                pass  # Column already exists
-        # Soft migration: test_cases on scenarios table
-        try:
-            conn.execute(text("ALTER TABLE scenarios ADD COLUMN test_cases TEXT"))
-            conn.commit()
-        except Exception:
-            pass
-        # Soft migration: language support columns on scenarios table
-        for col_def in [
-            "language VARCHAR(20) DEFAULT 'python'",
-            "languages_enabled TEXT",
-        ]:
-            try:
-                conn.execute(text(f"ALTER TABLE scenarios ADD COLUMN {col_def}"))
-                conn.commit()
-            except Exception:
-                pass  # Column already exists
-        # Soft migration: project_challenges table columns (created by SQLAlchemy, but add optionally)
-        # New tables are created by Base.metadata.create_all above, so no ALTER needed.
-        # feedback table: same — created fresh. No ALTER needed for brand-new tables.
+    system_logger.info("✓ Base tables created/verified")
+    
+    # ── Seed application data ──────────────────────────────────────────────
+    # This only seeds stable reference data (scenarios, achievements, admin user)
     seed_scenarios()
-    # Seed achievement catalogue + owner admin account
+    system_logger.info("✓ Scenarios seeded")
+    
     from app.database import SessionLocal
     with SessionLocal() as db:
         seed_achievements(db)
+        system_logger.info("✓ Achievements seeded")
+        
         seed_admin(db)
-    system_logger.info("VORTRIQ startup complete")
+        system_logger.info("✓ Admin user seeded")
+        
+        # Back-fill: mark all existing users as verified (no email-verification flow)
+        from app.models.user import User
+        db.query(User).filter(User.is_verified.is_(False)).update({"is_verified": True})
+        db.commit()
+        system_logger.info("✓ Users marked as verified")
+    
+    system_logger.info("VORTRIQ startup complete — ready to serve requests")
+    
     yield
+    
     system_logger.info("VORTRIQ shutting down")
-    # Cleanup on shutdown (if needed)
+    # Close Redis connection on shutdown
+    redis_client.close()
+    system_logger.info("✓ Cache connection closed")
 
 
 # Create FastAPI application
@@ -242,6 +202,21 @@ app.include_router(
 
 app.include_router(
     feedback_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    learning_paths_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    progress_advanced_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    leaderboards_router,
     prefix=settings.API_V1_PREFIX
 )
 

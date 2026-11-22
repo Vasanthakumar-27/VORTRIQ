@@ -14,3 +14,7 @@ export { default as ScoreDisplay } from './ScoreDisplay';
 export { default as NavBar } from './NavBar';
 export { default as MotivationalQuote } from './MotivationalQuote';
 export { VortLoader } from './VortLoader';
+export { ThemeToggle } from './ThemeToggle';
+export { LanguageFilter } from './LanguageFilter';
+export { ProjectCard } from './ProjectCard';
+export { ScenarioGrid } from './ScenarioGrid';

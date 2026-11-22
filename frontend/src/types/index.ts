@@ -84,6 +84,9 @@ export interface ScenarioListItem {
 /** Full detail sent to the editor */
 export interface ScenarioDetail extends ScenarioListItem {
   buggy_code: string;
+  explanation?: string | null;
+  hint?: string | null;
+  expected_output?: string | null;
 }
 
 export interface ScenarioListResponse {

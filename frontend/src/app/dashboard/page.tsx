@@ -90,7 +90,7 @@ export default function DashboardPage() {
         break;
       }
       case 'progress':
-        toast('Progress tracking coming soon!', { icon: '📊' });
+        router.push('/skills');
         break;
       case 'achievements':
         router.push('/achievements');

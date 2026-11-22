@@ -5,12 +5,22 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { projectsApi } from '@/lib/api';
 import { ProjectChallengeListItem, DifficultyLevel } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
+import { NavBar, VortLoader } from '@/components';
 
 const DIFFICULTY_TABS: { label: string; value: string }[] = [
   { label: 'All', value: 'all' },
   { label: 'Beginner', value: 'beginner' },
   { label: 'Intermediate', value: 'intermediate' },
   { label: 'Advanced', value: 'advanced' },
+];
+
+const LANGUAGE_TABS: { label: string; value: string }[] = [
+  { label: 'All Languages', value: 'all' },
+  { label: 'Python', value: 'python' },
+  { label: 'JavaScript', value: 'javascript' },
+  { label: 'Java', value: 'java' },
+  { label: 'C++', value: 'cpp' },
 ];
 
 const DIFFICULTY_COLORS: Record<DifficultyLevel, string> = {
@@ -38,20 +48,27 @@ const cardVariants = {
 
 export default function ProjectsPage() {
   const router = useRouter();
+  const { isLoading, isAuthenticated } = useAuth();
   const [challenges, setChallenges] = useState<ProjectChallengeListItem[]>([]);
   const [filter, setFilter] = useState('all');
+  const [languageFilter, setLanguageFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!isLoading && !isAuthenticated) router.push('/login');
+  }, [isLoading, isAuthenticated, router]);
+
+  useEffect(() => {
     const diff = filter === 'all' ? undefined : filter;
+    const lang = languageFilter === 'all' ? undefined : languageFilter;
     setLoading(true);
     projectsApi
-      .list(diff)
+      .list(diff, lang)
       .then(setChallenges)
       .catch(() => setError('Failed to load project challenges'))
       .finally(() => setLoading(false));
-  }, [filter]);
+  }, [filter, languageFilter]);
 
   const parseSkillTags = (raw: string | null): string[] => {
     if (!raw) return [];
@@ -62,8 +79,17 @@ export default function ProjectsPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <VortLoader size="lg" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+      <NavBar />
       {/* Header */}
       <div className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-gradient-to-r from-violet-600/10 via-fuchsia-600/10 to-indigo-600/10 pointer-events-none" />
@@ -87,6 +113,29 @@ export default function ProjectsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-10">
+        {/* Language filter tabs */}
+        <motion.div
+          className="flex gap-2 mb-6 flex-wrap"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <span className="text-sm font-semibold text-gray-400 self-center">Language:</span>
+          {LANGUAGE_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              onClick={() => setLanguageFilter(tab.value)}
+              className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200
+                ${languageFilter === tab.value
+                  ? 'bg-violet-600 border-violet-500 text-white shadow-lg shadow-violet-600/25'
+                  : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </motion.div>
+
         {/* Difficulty filter tabs */}
         <motion.div
           className="flex gap-2 mb-10 flex-wrap"
@@ -94,11 +143,12 @@ export default function ProjectsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
+          <span className="text-sm font-semibold text-gray-400 self-center">Difficulty:</span>
           {DIFFICULTY_TABS.map((tab) => (
             <button
               key={tab.value}
               onClick={() => setFilter(tab.value)}
-              className={`px-5 py-2 rounded-full text-sm font-semibold border transition-all duration-200
+              className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200
                 ${filter === tab.value
                   ? 'bg-violet-600 border-violet-500 text-white shadow-lg shadow-violet-600/25'
                   : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white'

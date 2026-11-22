@@ -52,6 +52,11 @@ export default function ProfilePage() {
   const [uploadDetailsOpen, setUploadDetailsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [editorTheme, setEditorTheme] = useState('vs-dark');
+
+  useEffect(() => {
+    setEditorTheme(localStorage.getItem('editor_theme') || 'vs-dark');
+  }, []);
 
   const {
     register,
@@ -579,8 +584,8 @@ export default function ProfilePage() {
                         <p className="text-dark-400 text-sm">Add an extra layer of security</p>
                       </div>
                     </div>
-                    <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '🔐' })}>
-                      Enable
+                    <button className="btn-ghost opacity-50 cursor-not-allowed" disabled title="Not available in this version">
+                      Not available
                     </button>
                   </div>
 
@@ -594,8 +599,8 @@ export default function ProfilePage() {
                         <p className="text-dark-400 text-sm">Manage your logged in devices</p>
                       </div>
                     </div>
-                    <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '💻' })}>
-                      View
+                    <button className="btn-ghost opacity-50 cursor-not-allowed" disabled title="Not available in this version">
+                      Not available
                     </button>
                   </div>
                 </div>
@@ -624,9 +629,19 @@ export default function ProfilePage() {
                         <p className="text-dark-400 text-sm">Customize your code editor appearance</p>
                       </div>
                     </div>
-                    <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '🎨' })}>
-                      Customize
-                    </button>
+                    <select
+                      value={editorTheme}
+                      onChange={(e) => {
+                        setEditorTheme(e.target.value);
+                        localStorage.setItem('editor_theme', e.target.value);
+                        toast.success('Editor theme saved');
+                      }}
+                      className="px-3 py-1.5 bg-dark-700 border border-dark-600 rounded-lg text-sm text-beige-100 cursor-pointer"
+                    >
+                      <option value="vs-dark">Dark</option>
+                      <option value="vs">Light</option>
+                      <option value="hc-black">High Contrast</option>
+                    </select>
                   </div>
 
                   <div className="p-4 rounded-xl bg-dark-800/50 border border-dark-700/30 flex items-center justify-between">
@@ -639,8 +654,8 @@ export default function ProfilePage() {
                         <p className="text-dark-400 text-sm">Manage email preferences</p>
                       </div>
                     </div>
-                    <button className="btn-ghost" onClick={() => toast('Coming soon!', { icon: '📧' })}>
-                      Configure
+                    <button className="btn-ghost opacity-50 cursor-not-allowed" disabled title="Not available in this version">
+                      Not available
                     </button>
                   </div>
                 </div>

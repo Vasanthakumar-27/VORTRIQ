@@ -15,8 +15,10 @@ import {
   Menu,
   X,
   Shield,
+  Layers,
 } from 'lucide-react';
 import { useState } from 'react';
+import { ThemeToggle } from './ThemeToggle';
 
 interface NavItem {
   label: string;
@@ -29,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Learning',    href: '/learning',    icon: <BookOpen   size={16} /> },
   { label: 'Practice',    href: '/practice',    icon: <Code2      size={16} /> },
   { label: 'Challenge',   href: '/challenge',   icon: <Trophy     size={16} /> },
+  { label: 'Projects',    href: '/projects',    icon: <Layers     size={16} /> },
   { label: 'Leaderboard', href: '/leaderboard', icon: <BarChart2  size={16} /> },
   { label: 'Dashboard',   href: '/dashboard',   icon: <LayoutDashboard size={16} /> },
 ];
@@ -82,8 +85,9 @@ export default function NavBar() {
             })}
           </div>
 
-          {/* Admin link + Logout (desktop) */}
+          {/* Admin link + Theme toggle + Logout (desktop) */}
           <div className="hidden md:flex items-center gap-1">
+            <ThemeToggle />
             {user?.is_admin && (
               <Link
                 href="/admin"
@@ -140,6 +144,10 @@ export default function NavBar() {
               </Link>
             );
           })}
+          <div className="flex items-center justify-between px-3 py-2.5">
+            <span className="text-sm font-medium text-gray-500">Theme</span>
+            <ThemeToggle />
+          </div>
           {user?.is_admin && (
               <Link
                 href="/admin"

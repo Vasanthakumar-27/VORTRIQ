@@ -255,12 +255,20 @@ def get_user_stats(db: Session, user_id: int) -> dict:
     accuracy = round(correct_count / total_attempts * 100, 1) if total_attempts else 0.0
     solved_ids = [r.scenario_id for r in correct_rows]
 
+    # Batch-load all scenarios by mode to avoid per-mode queries
+    all_scenarios = (
+        db.query(Scenario)
+        .filter(Scenario.is_active.is_(True))
+        .all()
+    )
+    scenarios_by_mode = {}
+    for mode in ScenarioMode:
+        scenarios_by_mode[mode] = [s.id for s in all_scenarios if s.mode == mode]
+
     # Per-mode solved counts
     mode_stats = {}
     for mode in ScenarioMode:
-        scenario_ids_in_mode = [
-            s.id for s in db.query(Scenario).filter(Scenario.mode == mode).all()
-        ]
+        scenario_ids_in_mode = scenarios_by_mode[mode]
         solved_in_mode = sum(1 for r in correct_rows if r.scenario_id in scenario_ids_in_mode)
         total_in_mode = len(scenario_ids_in_mode)
         mode_stats[mode.value] = {"solved": solved_in_mode, "total": total_in_mode}
@@ -338,9 +346,19 @@ def get_leaderboard(db: Session, limit: int = 20) -> list:
         .limit(limit)
         .all()
     )
+    
+    # Batch-load users to avoid N+1 queries
+    user_ids = [row.user_id for row in rows]
+    users = (
+        db.query(User)
+        .filter(User.id.in_(user_ids))
+        .all()
+    ) if user_ids else []
+    user_map = {u.id: u for u in users}
+    
     result = []
     for i, row in enumerate(rows, 1):
-        user = db.query(User).filter(User.id == row.user_id).first()
+        user = user_map.get(row.user_id)
         result.append({
             "rank": i,
             "user_id": row.user_id,

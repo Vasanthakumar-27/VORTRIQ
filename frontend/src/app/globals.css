@@ -11,6 +11,15 @@
     --beige: 35 50% 85%;
   }
 
+  /* Light Mode Theme Variables */
+  html.light-theme {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 15%;
+    --chathams-blue: 210 79% 38%;
+    --korma-orange: 24 79% 38%;
+    --beige: 35 30% 25%;
+  }
+
   * {
     @apply border-dark-700;
   }
@@ -18,6 +27,12 @@
   body {
     @apply bg-primary-500 text-beige-100 antialiased;
     background: #0F4C81;
+  }
+
+  /* Light mode body */
+  html.light-theme body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    background: #f9fafb;
   }
 }
 
@@ -31,6 +46,10 @@
            active:scale-[0.98];
   }
 
+  html.light-theme .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white;
+  }
+
   /* Secondary Button - Clean Korma Orange solid - Use SPARINGLY */
   .btn-secondary {
     @apply relative bg-secondary-500 hover:bg-secondary-600 
@@ -38,6 +57,10 @@
            disabled:opacity-50 disabled:cursor-not-allowed
            hover:shadow-lg hover:shadow-secondary-500/40 hover:scale-[1.02]
            active:scale-[0.98];
+  }
+
+  html.light-theme .btn-secondary {
+    @apply bg-orange-600 hover:bg-orange-700 text-white;
   }
 
   /* Accent Button - Korma Orange for key CTAs only */
@@ -49,15 +72,28 @@
            active:scale-[0.98];
   }
 
+  html.light-theme .btn-accent {
+    @apply bg-orange-600 hover:bg-orange-700 text-white;
+  }
+
   .btn-outline {
     @apply border-2 border-beige-200/40 hover:border-beige-200/60 bg-dark-800/50 hover:bg-dark-700/80 
            text-beige-200 font-medium py-2.5 px-5 rounded-xl transition-all duration-300
            backdrop-blur-sm;
   }
 
+  html.light-theme .btn-outline {
+    @apply border-2 border-gray-400 hover:border-gray-500 bg-white hover:bg-gray-100 
+           text-gray-800 font-medium py-2.5 px-5 rounded-xl;
+  }
+
   .btn-ghost {
     @apply text-beige-200 hover:text-beige-100 hover:bg-primary-500/15 
            font-medium py-2 px-4 rounded-xl transition-all duration-200;
+  }
+
+  html.light-theme .btn-ghost {
+    @apply text-gray-700 hover:text-gray-900 hover:bg-gray-200/30;
   }
 
   /* Input Fields - Clean minimal */
@@ -69,10 +105,25 @@
            hover:border-beige-200/40;
   }
 
+  html.light-theme .input-field {
+    @apply bg-white border border-gray-300 rounded-xl 
+           text-gray-900 placeholder-gray-500
+           focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/40 
+           hover:border-gray-400;
+  }
+
   /* Cards - Clean, minimal styling */
   .card {
     @apply bg-primary-900/25 border border-beige-200/15 rounded-2xl p-6 
            backdrop-blur-xl shadow-lg shadow-black/20;
+  }
+
+  html.light-theme .card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
   }
 
   .card-hover {
@@ -80,8 +131,33 @@
            transition-all duration-500 hover:-translate-y-1;
   }
 
+  html.light-theme .card-hover {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    transition: all 500ms ease;
+  }
+
+  html.light-theme .card-hover:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1);
+    transform: translateY(-4px);
+  }
+
   .card-glow {
     @apply card relative overflow-hidden border-beige-200/10;
+  }
+
+  html.light-theme .card-glow {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
   }
 
   .card-glow::before {
@@ -96,6 +172,10 @@
   /* Gradient Text - Minimal, only for headers */
   .gradient-text {
     @apply bg-gradient-to-r from-secondary-400 to-secondary-500 bg-clip-text text-transparent;
+  }
+
+  html.light-theme .gradient-text {
+    @apply bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent;
   }
 
   .gradient-text-static {

@@ -15,8 +15,9 @@ class UserSubmission(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     scenario_id = Column(Integer, ForeignKey("scenarios.id", ondelete="SET NULL"), nullable=True, index=True)
-    scenario_title = Column(String(200), nullable=True)   # denormalised for display
-    scenario_mode = Column(String(20), nullable=True)     # learning / practice / challenge
+    # REMOVED: scenario_title and scenario_mode (denormalized columns)
+    # These are now fetched on-demand from the scenarios table to avoid stale data
+    # when scenarios are updated. See submission_service._enrich_submission_with_scenario_data()
     language = Column(String(20), default="python", nullable=False)
     code_snippet = Column(Text, nullable=True)            # first 800 chars stored for history
     passed = Column(Boolean, default=False, nullable=False)

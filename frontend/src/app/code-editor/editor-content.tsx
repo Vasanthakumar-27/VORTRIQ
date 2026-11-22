@@ -109,6 +109,11 @@ export function CodeEditorContent() {
   const [executing, setExecuting] = useState(false);
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editorTheme, setEditorTheme] = useState('vs-dark');
+
+  useEffect(() => {
+    setEditorTheme(localStorage.getItem('editor_theme') || 'vs-dark');
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) router.push('/login');
@@ -161,7 +166,7 @@ export function CodeEditorContent() {
     }
     setExecuting(true);
     try {
-      const res = await apiClient.post(`/api/execute`, {
+      const res = await apiClient.post(`/api/v1/code/execute`, {
         code,
         language,
         scenario_id: scenarioId,
@@ -359,7 +364,7 @@ export function CodeEditorContent() {
                   language={language === 'javascript' ? 'javascript' : language}
                   value={code}
                   onChange={(v) => setCode(v || '')}
-                  theme="vs-dark"
+                  theme={editorTheme}
                   options={{
                     minimap: { enabled: false },
                     fontSize: 13,

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { projectsApi } from '@/lib/api';
 import { ProjectChallengeDetail, ProjectSubmitResponse } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
 
@@ -26,6 +27,7 @@ const LANG_ICONS: Record<string, string> = {
 export default function ProjectIDEPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { isLoading, isAuthenticated } = useAuth();
   const [challenge, setChallenge] = useState<ProjectChallengeDetail | null>(null);
   const [files, setFiles] = useState<Record<string, string>>({});
   const [activeFile, setActiveFile] = useState('');
@@ -37,11 +39,20 @@ export default function ProjectIDEPage() {
   const [showModal, setShowModal] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showDesc, setShowDesc] = useState(true);
+  const [editorTheme, setEditorTheme] = useState('vs-dark');
   // Timer
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [timerExpired, setTimerExpired] = useState(false);
   const startTimeRef = useRef<number>(Date.now());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) router.push('/login');
+  }, [isLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    setEditorTheme(localStorage.getItem('editor_theme') || 'vs-dark');
+  }, []);
 
   useEffect(() => {
     projectsApi.get(Number(id)).then((c) => {
@@ -275,7 +286,7 @@ export default function ProjectIDEPage() {
             <MonacoEditor
               height="100%"
               language={LANG_MAP[challenge.language] ?? 'plaintext'}
-              theme="vs-dark"
+              theme={editorTheme}
               value={files[activeFile] ?? ''}
               onChange={(val) => {
                 if (val !== undefined) {

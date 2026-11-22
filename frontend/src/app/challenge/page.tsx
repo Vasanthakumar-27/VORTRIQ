@@ -265,8 +265,7 @@ export default function ChallengePage() {
           <div ref={subtitleRef} style={{ position: 'relative' }} className="cursor-default">
             <VariableProximity
               label="Real-world engineering challenges. Missions, Incidents, Repairs, Investigations — all in one place."
-              className="text-lg max-w-2xl leading-relaxed block"
-              style={{ color: 'rgba(229,231,235,0.55)' } as React.CSSProperties}
+              className="text-lg max-w-2xl leading-relaxed block text-gray-400"
               fromFontVariationSettings="'wght' 400, 'opsz' 9"
               toFontVariationSettings="'wght' 700, 'opsz' 40"
               containerRef={subtitleRef as React.RefObject<HTMLElement>}

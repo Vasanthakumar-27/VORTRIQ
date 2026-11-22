@@ -70,7 +70,8 @@ class UserService:
         user = User(
             email=user_data.email.lower(),
             username=user_data.username.lower(),
-            hashed_password=get_password_hash(user_data.password)
+            hashed_password=get_password_hash(user_data.password),
+            is_verified=True,  # No email verification flow — mark verified on registration
         )
         self.db.add(user)
         self.db.commit()

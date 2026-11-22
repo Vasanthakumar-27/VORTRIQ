@@ -38,6 +38,7 @@ def seed_admin(db: Session) -> None:
         hashed_password=get_password_hash(settings.ADMIN_PASSWORD),
         is_active=True,
         is_admin=True,
+        is_verified=True,
     )
     db.add(admin)
     db.commit()

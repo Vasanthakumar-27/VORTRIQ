@@ -51,11 +51,19 @@ def list_project_challenges(
     current_user: Annotated[User, Depends(get_current_active_user)],
     db: Annotated[Session, Depends(get_db)],
     difficulty: Optional[str] = None,
+    language: Optional[str] = None,
 ):
-    """List all active project challenges (file names only, no code)."""
+    """List all active project challenges (file names only, no code).
+    
+    Query parameters:
+    - difficulty: Filter by difficulty level (beginner, intermediate, advanced)
+    - language: Filter by programming language (python, javascript, java, cpp)
+    """
     q = db.query(ProjectChallenge).filter(ProjectChallenge.is_active == True)
     if difficulty:
         q = q.filter(ProjectChallenge.difficulty == difficulty)
+    if language:
+        q = q.filter(ProjectChallenge.language == language)
     challenges = q.order_by(ProjectChallenge.order_index).all()
     return [_to_list_schema(c) for c in challenges]
 

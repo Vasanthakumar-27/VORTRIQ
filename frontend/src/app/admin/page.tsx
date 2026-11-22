@@ -255,6 +255,9 @@ export default function AdminPage() {
             <Link href="/dashboard" className="flex items-center gap-1 text-sm text-blue-100 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-blue-800/40">
               Dashboard <ChevronRight size={14} />
             </Link>
+            <Link href="/admin/import-scenarios" className="flex items-center gap-1 text-sm text-blue-100 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-blue-800/40 bg-blue-800/20 border border-blue-700/50">
+              <Upload size={14} /> Upload Scenarios
+            </Link>
           </div>
         </div>
       </nav>
@@ -587,9 +590,14 @@ export default function AdminPage() {
               <p className="text-[#9CA3AF] text-sm">
                 {projects.filter((p) => p.is_active).length} active / {projects.length} total
               </p>
-              <button onClick={loadProjects} className="flex items-center gap-1.5 text-sm text-[#9CA3AF] hover:text-[#E5E7EB] hover:bg-[#0D4475]/20 font-medium py-2 px-4 rounded-xl transition-all duration-200">
-                <RefreshCw size={13} /> Refresh
-              </button>
+              <div className="flex gap-2">
+                <button onClick={loadProjects} className="flex items-center gap-1.5 text-sm text-[#9CA3AF] hover:text-[#E5E7EB] hover:bg-[#0D4475]/20 font-medium py-2 px-4 rounded-xl transition-all duration-200">
+                  <RefreshCw size={13} /> Refresh
+                </button>
+                <Link href="/admin/projects/new" className="btn-primary flex items-center gap-2 text-sm">
+                  <Plus size={14} /> New Project
+                </Link>
+              </div>
             </div>
 
             {loadingProjects ? (
@@ -645,6 +653,13 @@ export default function AdminPage() {
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex items-center justify-end gap-2">
+                                  <Link
+                                    href={`/admin/projects/${p.id}/edit`}
+                                    className="p-1.5 rounded-lg hover:bg-[#0D4475]/20 text-[#9CA3AF] hover:text-[#E5E7EB] transition-colors"
+                                    title="Edit"
+                                  >
+                                    <Pencil size={14} />
+                                  </Link>
                                   {projectDeleteConfirm === p.id ? (
                                     <div className="flex items-center gap-1">
                                       <button

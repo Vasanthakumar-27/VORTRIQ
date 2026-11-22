@@ -48,6 +48,21 @@ class Settings(BaseSettings):
     RATE_LIMIT_EXECUTION: str = "10/minute"
     RATE_LIMIT_AUTH: str = "20/minute"
 
+    # Email / SMTP (optional — password reset emails are sent only when SMTP_HOST is set)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_USE_TLS: bool = True
+
+    # Redis Cache (optional — falls back to in-process cache if unavailable)
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+    REDIS_DB: int = 0
+    REDIS_PASSWORD: str = ""
+    REDIS_SOCKET_TIMEOUT: float = 2.0  # seconds
+
     # Owner / Admin account (seeded automatically on first startup)
     ADMIN_EMAIL: str = "vortriq@ac.dev"
     ADMIN_USERNAME: str = "vortriq_@#"

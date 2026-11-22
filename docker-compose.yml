@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: vortriq_redis
+    port: "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - vortriq_network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: vortriq_postgres
+    environment:
+      POSTGRES_USER: vortriq
+      POSTGRES_PASSWORD: vortriq_dev
+      POSTGRES_DB: vortriq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vortriq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - vortriq_network
+
+volumes:
+  redis_data:
+  postgres_data:
+
+networks:
+  vortriq_network:
+    driver: bridge

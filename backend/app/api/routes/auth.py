@@ -15,6 +15,8 @@ from app.core.security import create_access_token
 from app.api.deps import get_current_active_user
 from app.models.user import User
 from app.logging_config import auth_logger
+from app.utils.email import send_reset_email
+from app.config import settings
 
 UPLOADS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "uploads", "avatars")
 
@@ -270,12 +272,20 @@ async def forgot_password(
     token = user_service.create_reset_token(body.email)
     # Always return 200 to avoid leaking which emails are registered
     if token:
-        auth_logger.info("Password reset requested for email=%s", body.email)
-    return {
+        email_sent = send_reset_email(body.email, token)
+        auth_logger.info(
+            "Password reset requested for email=%s email_sent=%s",
+            body.email,
+            email_sent,
+        )
+    # In dev (no SMTP configured) expose the token so the flow can be tested manually.
+    # In production SMTP_HOST must be set; the token field is omitted from the response.
+    response: dict = {
         "message": "If that email is registered you will receive reset instructions.",
-        # Token exposed for dev environments; production should remove this field
-        "reset_token": token,
     }
+    if settings.APP_ENVIRONMENT == "development" and token:
+        response["reset_token"] = token
+    return response
 
 
 @router.post(

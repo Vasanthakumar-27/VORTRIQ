@@ -3,6 +3,7 @@ Code Execution Schemas - Pydantic models for code execution requests/responses
 """
 
 from pydantic import BaseModel, Field
+from typing import Optional
 
 
 class CodeExecutionRequest(BaseModel):
@@ -41,12 +42,29 @@ class CodeExecutionResponse(BaseModel):
         description="Execution status: success, error, timeout, or sandbox_error"
     )
     
+    # ✅ NEW: Truncation tracking fields
+    was_truncated: bool = Field(
+        default=False,
+        description="Whether output was truncated to max_output limit"
+    )
+    truncation_warning: Optional[str] = Field(
+        default=None,
+        description="Warning message if output was truncated (includes actual size)"
+    )
+    original_output_size: Optional[int] = Field(
+        default=None,
+        description="Actual output size in characters before truncation"
+    )
+    
     class Config:
         json_schema_extra = {
             "example": {
                 "output": "Hello, VORTRIQ!\\n",
                 "error": "",
                 "execution_time": 0.015,
-                "status": "success"
+                "status": "success",
+                "was_truncated": False,
+                "truncation_warning": None,
+                "original_output_size": None
             }
         }
